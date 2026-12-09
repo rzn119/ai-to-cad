@@ -1,0 +1,57 @@
+{
+ "removed_original_runner_bits": 44,
+ "runner_sweep_back_L": "clear over 0..329 mm",
+ "end_stops_back_L": {
+  "shelf: slider on stop (gap)": 0.0,
+  "suitcase: slider under top plug (gap)": 0.3
+ },
+ "pin_seated_shelf_back_L": "seated, no overlap",
+ "pin_seated_suitcase_back_L": "seated, no overlap",
+ "pin_vs_frame_back_L": "clear",
+ "runner_sweep_back_R": "clear over 0..329 mm",
+ "end_stops_back_R": {
+  "shelf: slider on stop (gap)": 0.0,
+  "suitcase: slider under top plug (gap)": 0.3
+ },
+ "pin_seated_shelf_back_R": "seated, no overlap",
+ "pin_seated_suitcase_back_R": "seated, no overlap",
+ "pin_vs_frame_back_R": "clear",
+ "lid_sweep_back": "clear (beyond what the original model already touches)",
+ "runner_sweep_front_L": "clear over 0..329 mm",
+ "end_stops_front_L": {
+  "shelf: slider on stop (gap)": 0.0,
+  "suitcase: slider under top plug (gap)": 0.3
+ },
+ "pin_seated_shelf_front_L": "seated, no overlap",
+ "pin_seated_suitcase_front_L": "seated, no overlap",
+ "pin_vs_frame_front_L": "clear",
+ "runner_sweep_front_R": "clear over 0..329 mm",
+ "end_stops_front_R": {
+  "shelf: slider on stop (gap)": 0.0,
+  "suitcase: slider under top plug (gap)": 0.3
+ },
+ "pin_seated_shelf_front_R": "seated, no overlap",
+ "pin_seated_suitcase_front_R": "seated, no overlap",
+ "pin_vs_frame_front_R": "clear",
+ "lid_sweep_front": {
+  "lid part 41 vs frame": [
+   [
+    329.0,
+    1.59
+   ]
+  ]
+ },
+ "pin_ride": {
+  "pushed_out_max_mm": 4.45,
+  "pulled_stroke_mm": 4.85,
+  "seated_at_dz": [
+   0.0,
+   329.0
+  ]
+ },
+ "shelf_load": {
+  "pin_area_mm2": 19.6,
+  "per_pin_N_at_30MPa_shear": 589,
+  "four_pins_kg": 240
+ }
+}

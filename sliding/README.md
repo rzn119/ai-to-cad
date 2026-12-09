@@ -1,0 +1,33 @@
+# Sliding lids → shelf: lock mechanism
+
+Built on `3d_printing_combined_manufacture_sliding.stp` (the suitcase upright, both lids slid 329 mm down
+as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding_lid_lock.pdf`,
+`exports/DXF/` (one DXF per sheet + `sliding_lid_lock_all.dxf`). Models: `exports/STEP/`.
+
+## How it works (per lid side, 4 per suitcase)
+- **Track:** the body frame's 9.3 × 7 mm groove becomes a T-slot: 9.3 mm mouth 3.5 deep, 13.3 mm chamber to
+  11.3 deep (an extrusion feature; frame web 2.8, side walls 2.3).
+- **Runner** (POM, dovetail key into the lid rail): T-slider 55 mm long + strip, 384 mm in all. Hole A in
+  the slider (shelf lock), hole B in the strip 329 mm lower (suitcase lock). Replaces the 44 rectangular
+  strips and blocks of the original.
+- **Lock pin** (POM, Ø5, knob, moulded leaf spring; housing clipped to the frame's outer side face by two
+  pegs): goes through a Ø5.4 hole in the frame wall into hole A or B. It rides on the runner (2.45 mm out on
+  the strip, 4.45 on the slider; a 2.5 mm 45° ramp on the slider pushes it aside) and clicks in by itself.
+  Pull stroke 4.85 mm.
+- **Stop insert** (slot bottom, z −168…−160) and **top plug** (slot top): end stops for the slider.
+- Suitcase → shelf: pull both knobs of a lid, the lid slides down by its weight, the pins click into A.
+  Shelf → suitcase: unload, hold the body, pull the knobs, the body lowers, the pins click into B.
+
+## Checked
+- Runners over 0…329 mm (every 15 mm and both ends): clear of frame, stop, plug and housing; all 4 corners.
+- Whole lids (incl. the foot hinges) vs the new parts: clear. Beyond the original model: front lid rail ↔
+  frame face contact 1.6 mm³ at the top of travel (≤0.02 mm).
+- Pins fully seated (no overlap) at both ends; pin clear of the frame and the housing engaged and pulled.
+- Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
+- Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
+
+## Changes and open points
+- Travel is 329 mm (lid flush with body top 280 and rail end with body bottom −177); the file implied 333.
+- The lids' foot hinges reach 9–13 mm into the frame's bottom end in suitcase mode in the original model; the
+  new parts were kept above that zone, but the hinge itself still touches the frame (already so in the file).
+- The pin spring is specified as moulded plastic; a small steel spring is the fallback if testing shows creep.

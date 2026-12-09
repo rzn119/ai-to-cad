@@ -1,0 +1,260 @@
+<title>Sliding Lid Lock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+/* Layout: workbench — 3D stage with a live lock gauge beside it, then how-it-works steps and parts. */
+:root{
+  --bg:#f1f3f5; --panel:#ffffff; --ink:#1c2630; --muted:#5a6773; --line:#d5dbe1;
+  --accent:#c4561f; --accent-soft:#f7e6dc; --ok:#2c7a4b; --warn:#b2541a; --stage:#e7ebef;
+  --pom:#e8a33d; --pin:#d0402b; --frame:#8ea3b8;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12181e; --panel:#1a222a; --ink:#e3e8ed; --muted:#98a5b2; --line:#2c3843;
+  --accent:#f08a52; --accent-soft:#3a2418; --ok:#6cc28f; --warn:#f0a067; --stage:#182028; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181e; --panel:#1a222a; --ink:#e3e8ed; --muted:#98a5b2; --line:#2c3843;
+  --accent:#f08a52; --accent-soft:#3a2418; --ok:#6cc28f; --warn:#f0a067; --stage:#182028; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:26px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(1.6rem,3.4vw,2.2rem)} h2{font-size:1.2rem} h3{font-size:1rem}
+p{margin:0;max-width:70ch}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted)}
+header{display:grid;gap:8px}
+.bench{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.bench{grid-template-columns:1fr}}
+#stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:10px;min-height:460px;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+#fallback{padding:14px}
+.hint{position:absolute;left:10px;bottom:8px;font:400 .72rem var(--mono);color:var(--muted)}
+.side{display:grid;gap:12px;align-content:start;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 .86rem var(--body);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:7px 11px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{display:flex;justify-content:space-between;font:500 .82rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+#status{font-size:.9rem;min-height:3.1em}
+#status.lock{color:var(--ok)} #status.move{color:var(--warn)}
+.gauge svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start}
+.step .n{font:600 .78rem var(--mono);color:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:560px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{font-size:.86rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">sliding suitcase lids · shelf support · plastic pull-pin lock</span>
+  <h1>Slide the lids down, the suitcase becomes a shelf</h1>
+  <p class="lede">Each lid runs in a T-slot in the body frame and is locked by a spring pull-pin on each side. One pin per side locks both positions. Pull the two knobs on a lid, let gravity slide it, and the pins drop into their holes by themselves.</p>
+</header>
+
+<section class="bench">
+  <div id="stage"><div id="fallback" hidden><p class="note">The 3D view could not load here. The lock gauge and the steps below still show how it works.</p></div><span class="hint">drag to turn · scroll to zoom</span></div>
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button class="primary" id="toShelf">Suitcase → shelf</button>
+        <button class="primary" id="toCase">Shelf → suitcase</button>
+      </div>
+      <div>
+        <div class="readout"><span>lid position</span><output id="pos">suitcase</output></div>
+        <input type="range" id="slider" min="0" max="329" step="0.5" value="329" aria-label="Lid travel, mm above shelf position">
+        <div class="readout"><span>shelf 0</span><span>329 suitcase</span></div>
+      </div>
+      <div class="row">
+        <button id="pull" aria-pressed="false">Pull pins</button>
+        <button id="xray" aria-pressed="false">See-through</button>
+        <button id="closeup" aria-pressed="false">Close-up of a pin</button>
+      </div>
+      <p id="status"></p>
+    </div>
+    <div class="card gauge">
+      <h3>Lock, seen from the side</h3>
+      <svg id="gauge" viewBox="0 0 300 260" role="img" aria-label="Live diagram of the runner, its two holes and the pin"></svg>
+      <div class="legend"><span style="--c:var(--frame)">frame slot</span><span style="--c:var(--pom)">runner (on the lid)</span><span style="--c:var(--pin)">pin</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="steps" aria-label="How it works">
+  <div class="step"><span class="n">1 · TRACK</span><h3>T-slot in the frame</h3><p class="note">The body frame's groove becomes a T-slot, 9.3 mm mouth and 13.3 mm chamber, made in the aluminium extrusion. A plastic T-runner on each lid rail slides in it, so the lid can only move up and down.</p></div>
+  <div class="step"><span class="n">2 · LOCK</span><h3>One pin, two holes</h3><p class="note">A Ø5 plastic pin goes through the frame's side wall into the runner: hole A in the slider for shelf mode, hole B 329 mm lower for suitcase mode. A moulded spring pushes it in. Between the holes it rides on the runner, and a ramp on the slider pushes it aside as the slider arrives.</p></div>
+  <div class="step"><span class="n">3 · LOAD</span><h3>Pins take the shelf</h3><p class="note">In shelf mode the body's weight pushes down on the four pins in shear, into the aluminium wall. That's about 59 kg per pin, 240 kg for all four, estimated not tested. A stop insert in the slot stops the lid going too far.</p></div>
+</section>
+
+<section class="card" aria-label="Parts">
+  <h2>Parts per suitcase</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Part</th><th>Qty</th><th>Material</th><th>Fixing</th></tr></thead>
+    <tbody>
+      <tr><td>Runner: T-slider + strip, holes A and B</td><td class="n">4</td><td>POM</td><td>dovetail key slides into the lid rail</td></tr>
+      <tr><td>Stop insert (slot bottom)</td><td class="n">4</td><td>POM</td><td>peg into one Ø4 hole</td></tr>
+      <tr><td>Top plug (slot top)</td><td class="n">4</td><td>POM</td><td>press fit</td></tr>
+      <tr><td>Pin housing</td><td class="n">4</td><td>POM</td><td>two pegs into Ø3.2 holes</td></tr>
+      <tr><td>Pin with knob and moulded spring</td><td class="n">4</td><td>POM</td><td>in the housing</td></tr>
+      <tr><td>Body frame: T-slot profile, holes</td><td class="n">2</td><td>Al-Mg alloy</td><td>per side: 1 × Ø5.4, 2 × Ø3.2, 1 × Ø4 drilled</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">No screws, no metal parts. Checked in CAD: the runners and lids move the full 329 mm without touching anything new, both pins sit fully in their holes at each end, and the slider lands on its stop.</p>
+</section>
+</div>
+
+<script>
+const GLB = __GLBS__;
+const META = __META__;
+const $ = id => document.getElementById(id);
+const P = META.p, T = META.travel;
+let dz = T, pulled = false, pulledAmt = 0, xray = false, anim = null;
+let scene, cam, ren, ctl, root, groups = {}, mats = {};
+
+function pinPush(d){                       // how far the runner pushes the pin out at lid offset d
+  const g = META.give, i = Math.max(0, Math.min(g.dz.length - 1, Math.round(d / 0.25)));
+  return g.pin_push[i];
+}
+function pinOut(){ return Math.max(pinPush(dz), pulledAmt); }
+function seated(){ return pinPush(dz) === 0 && pulledAmt < 0.05; }
+
+function status(){
+  const s = $("status"); const out = pinOut();
+  if (seated() && dz < 0.3) { s.textContent = "Shelf mode: locked. Pins in hole A carry the body."; s.className = "lock"; }
+  else if (seated() && dz > T - 0.3) { s.textContent = "Suitcase mode: locked. Pins in hole B hold the lids up."; s.className = "lock"; }
+  else if (pulledAmt > 0.05) { s.textContent = `Pins pulled ${pulledAmt.toFixed(1)} mm: the lid is free to slide.`; s.className = "move"; }
+  else { s.textContent = `Sliding: the pins ride on the runner, pushed out ${out.toFixed(1)} mm.`; s.className = "move"; }
+  $("pos").textContent = dz < 0.3 ? "shelf" : dz > T - 0.3 ? "suitcase" : `${dz.toFixed(0)} mm`;
+}
+
+function gauge(){
+  // side elevation (z up) of one slot: frame from FRAME_Z0 to SLOT_TOP; runner moves; pin fixed
+  const zmin = -500, zmax = 240, H = 250, sc = H / (zmax - zmin), y = z => 5 + (zmax - z) * sc;
+  const g = [];
+  g.push(`<rect x="110" y="${y(P.SLOT_TOP)}" width="60" height="${(P.SLOT_TOP - P.FRAME_Z0) * sc}" fill="none" stroke="var(--frame)" stroke-width="2"/>`);
+  g.push(`<text x="176" y="${y(P.SLOT_TOP) + 10}" font-size="10" fill="var(--muted)">frame slot top</text>`);
+  g.push(`<text x="176" y="${y(P.FRAME_Z0) - 3}" font-size="10" fill="var(--muted)">frame bottom</text>`);
+  g.push(`<rect x="110" y="${y(P.STOP_Z[1])}" width="60" height="${(P.STOP_Z[1] - P.STOP_Z[0]) * sc}" fill="var(--frame)" opacity=".7"/>`);
+  g.push(`<text x="176" y="${y(P.STOP_Z[0]) + 2}" font-size="10" fill="var(--muted)">stop</text>`);
+  const s0 = P.SLIDER_Z[0] + dz, s1 = P.SLIDER_Z[1] + dz, t0 = P.STRIP_Z[0] + dz;
+  g.push(`<rect x="122" y="${y(s1)}" width="36" height="${(s1 - s0) * sc}" fill="var(--pom)"/>`);
+  g.push(`<rect x="130" y="${y(s0)}" width="20" height="${(s0 - t0) * sc}" fill="var(--pom)" opacity=".85"/>`);
+  const hA = P.PIN_Z + dz, hB = P.PIN_Z - T + dz;
+  for (const [h, lab] of [[hA, "A"], [hB, "B"]]) if (h > zmin && h < zmax) {
+    g.push(`<circle cx="140" cy="${y(h)}" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="1"/>`);
+    g.push(`<text x="98" y="${y(h) + 3}" font-size="10" text-anchor="end" fill="var(--ink)">hole ${lab}</text>`);
+  }
+  const out = pinOut(), py = y(P.PIN_Z);
+  g.push(`<rect x="${60 + out * 6}" y="${py - 4}" width="46" height="8" rx="2" fill="var(--pin)"/>`);
+  g.push(`<circle cx="${56 + out * 6}" cy="${py}" r="9" fill="var(--pin)"/>`);
+  g.push(`<text x="8" y="${py - 14}" font-size="10" fill="var(--ink)">pin ${seated() ? "in" : "out " + out.toFixed(1) + " mm"}</text>`);
+  $("gauge").innerHTML = g.join("");
+}
+
+function place(){
+  const floor = Math.min(META.body_bottom, META.lid_bottom + dz);
+  const lift = -floor;
+  if (root) {
+    for (const k of ["body", "frames", "fixed_parts"]) if (groups[k]) groups[k].position.z = lift;
+    for (const k of ["lid_back", "lid_front", "runners_back", "runners_front"]) if (groups[k]) groups[k].position.z = lift + dz;
+    for (const p of META.plungers) if (groups[p.name]) { groups[p.name].position.z = lift; groups[p.name].position.x = p.dir * pinOut(); }
+  }
+  $("slider").value = dz; status(); gauge();
+}
+
+function setX(on){
+  xray = on; $("xray").setAttribute("aria-pressed", on);
+  for (const k of ["body", "lid_back", "lid_front", "frames"]) (mats[k] || []).forEach(m => { m.transparent = on; m.opacity = on ? .22 : 1; m.depthWrite = !on; });
+}
+
+function run(seq){
+  if (anim) return;
+  const t0 = performance.now(); let i = 0, start = null, from = {};
+  $("toShelf").disabled = $("toCase").disabled = true;
+  function frame(now){
+    const st = seq[i]; if (!st) { anim = null; $("toShelf").disabled = $("toCase").disabled = false; place(); return; }
+    if (start === null) { start = now; from = {dz, pulledAmt}; }
+    const k = Math.min(1, (now - start) / st.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    if ("dz" in st) dz = from.dz + (st.dz - from.dz) * e;
+    if ("pull" in st) pulledAmt = from.pulledAmt + (st.pull - from.pulledAmt) * e;
+    if (st.say) { $("status").textContent = st.say; }
+    place(); if (st.say) $("status").textContent = st.say;
+    if (k >= 1) { i++; start = null; }
+    anim = requestAnimationFrame(frame);
+  }
+  anim = requestAnimationFrame(frame);
+}
+$("toShelf").onclick = () => run([
+  {dz: T, ms: 300}, {pull: P.PIN_STROKE, ms: 700, say: "1. Pull the two knobs on the lid."},
+  {dz: T - 25, ms: 700, say: "2. The lid starts to slide down under its own weight."},
+  {pull: 0, ms: 400, say: "3. Let go of the knobs: the pins ride on the runner."},
+  {dz: 4, ms: 2600}, {dz: 0, ms: 700, say: "4. The slider's ramp pushes the pins aside, the slider lands on its stop and the pins click into hole A."},
+  {dz: 0, ms: 900}]);
+$("toCase").onclick = () => run([
+  {dz: 0, ms: 300}, {pull: P.PIN_STROKE, ms: 700, say: "1. Unload the shelf, hold the body, pull the two knobs on a lid."},
+  {dz: 25, ms: 700, say: "2. The body lowers itself on the lids."},
+  {pull: 0, ms: 400, say: "3. Let go: the pins ride on the runner strip."},
+  {dz: T, ms: 2800, say: "4. The slider reaches the top plug and the pins click into hole B: suitcase mode."},
+  {dz: T, ms: 900}]);
+$("slider").addEventListener("input", e => { if (anim) return; dz = +e.target.value; place(); });
+$("pull").onclick = () => { pulled = !pulled; pulledAmt = pulled ? P.PIN_STROKE : 0; $("pull").setAttribute("aria-pressed", pulled); place(); };
+$("xray").onclick = () => setX(!xray);
+let close = false, home = null;
+$("closeup").onclick = () => {
+  close = !close; $("closeup").setAttribute("aria-pressed", close);
+  if (!cam) return;
+  if (close) {
+    const p = META.plungers.find(q => q.name === "plunger_back_L");
+    const v = new THREE.Vector3(p.pos[0] - META.centre[0], p.pos[1] - META.centre[1], p.pos[2] - Math.min(META.body_bottom, META.lid_bottom + dz));
+    const w = v.applyMatrix4(root.matrixWorld);
+    ctl.target.copy(w); cam.position.set(w.x - 120, w.y + 50, w.z + 110); if (!xray) setX(true);
+  } else { ctl.target.copy(home.t); cam.position.copy(home.p); }
+};
+
+function b64(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+const COLORS = {body: 0xd9dee4, frames: 0x8ea3b8, lid_back: 0xc8b59a, lid_front: 0xc8b59a, runners_back: 0xe8a33d, runners_front: 0xe8a33d, fixed_parts: 0x3d7be8};
+
+(function init(){
+  place();
+  if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls) { $("fallback").hidden = false; return; }
+  const stage = $("stage");
+  scene = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(32, 1, 5, 20000); cam.position.set(-1150, 700, 1350);
+  ren = new THREE.WebGLRenderer({antialias: true, alpha: true}); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  ren.outputEncoding = THREE.sRGBEncoding; stage.prepend(ren.domElement);
+  ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.target.set(0, 300, 0); ctl.enableDamping = true;
+  home = {p: cam.position.clone(), t: ctl.target.clone()};
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, .85));
+  const d = new THREE.DirectionalLight(0xffffff, .75); d.position.set(-600, 1400, 900); scene.add(d);
+  const grid = new THREE.GridHelper(1400, 28, 0x9aa6b2, 0xc3ccd5); grid.material.opacity = .35; grid.material.transparent = true; scene.add(grid);
+  root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+  const inner = new THREE.Group(); inner.position.set(-META.centre[0], -META.centre[1], 0); root.add(inner);
+  const loader = new THREE.GLTFLoader();
+  Object.entries(GLB).forEach(([k, s]) => loader.parse(b64(s), "", g => {
+    const col = k.startsWith("plunger") ? 0xd0402b : (COLORS[k] ?? 0xcccccc);
+    const list = [];
+    g.scene.traverse(n => { if (n.isMesh) { n.material = new THREE.MeshStandardMaterial({color: col, roughness: .6, metalness: k === "frames" ? .35 : .05, side: THREE.DoubleSide}); list.push(n.material); } });
+    mats[k] = list;
+    const grp = new THREE.Group(); grp.add(g.scene); inner.add(grp); groups[k] = grp;
+    if (xray) setX(true); place();
+  }));
+  function size(){ const w = stage.clientWidth, h = Math.max(460, stage.clientHeight); ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(size).observe(stage); size();
+  (function loop(){ requestAnimationFrame(loop); ctl.update(); ren.render(scene, cam); })();
+})();
+</script>
