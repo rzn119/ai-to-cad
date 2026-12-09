@@ -248,6 +248,9 @@ const COLORS = {body: 0xd9dee4, frames: 0x8ea3b8, lid_back: 0xc8b59a, lid_front:
   Object.entries(GLB).forEach(([k, s]) => loader.parse(b64(s), "", g => {
     const col = k.startsWith("plunger") ? 0xd0402b : (COLORS[k] ?? 0xcccccc);
     const list = [];
+    // the GLBs are in metres with a z-up -> y-up rotation on their node: undo both (this scene is mm, z up)
+    g.scene.traverse(n => { if (n !== g.scene) n.quaternion.identity(); });
+    g.scene.scale.setScalar(1000);
     g.scene.traverse(n => { if (n.isMesh) { n.material = new THREE.MeshStandardMaterial({color: col, roughness: .6, metalness: k === "frames" ? .35 : .05, side: THREE.DoubleSide}); list.push(n.material); } });
     mats[k] = list;
     const grp = new THREE.Group(); grp.add(g.scene); inner.add(grp); groups[k] = grp;
