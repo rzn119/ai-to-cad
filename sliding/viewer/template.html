@@ -68,7 +68,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
 </header>
 
 <section class="bench">
-  <div id="stage"><div id="fallback" hidden><p class="note">The 3D view could not load here. The lock gauge and the steps below still show how it works.</p></div><span class="hint">drag to turn · scroll to zoom</span></div>
+  <div id="stage"><div id="fallback" hidden><p class="note">The 3D view could not load here. The lock gauge and the steps below still show how it works.</p></div><span class="hint">drag to turn · scroll to zoom · body held still, the ground follows the lids' feet</span></div>
   <div class="side">
     <div class="card">
       <div class="row">
@@ -124,7 +124,7 @@ const META = __META__;
 const $ = id => document.getElementById(id);
 const P = META.p, T = META.travel;
 let dz = T, pulled = false, pulledAmt = 0, xray = false, anim = null;
-let scene, cam, ren, ctl, root, groups = {}, mats = {};
+let scene, cam, ren, ctl, root, grid = null, groups = {}, mats = {};
 
 function pinPush(d){                       // how far the runner pushes the pin out at lid offset d
   const g = META.give, i = Math.max(0, Math.min(g.dz.length - 1, Math.round(d / 0.25)));
@@ -167,8 +167,10 @@ function gauge(){
 }
 
 function place(){
+  // the body is held still (standing on the ground in suitcase mode); the lids slide; the ground follows their feet
   const floor = Math.min(META.body_bottom, META.lid_bottom + dz);
-  const lift = -floor;
+  const lift = -META.body_bottom;
+  if (grid) grid.position.y = floor + lift;
   if (root) {
     for (const k of ["body", "frames", "fixed_parts"]) if (groups[k]) groups[k].position.z = lift;
     for (const k of ["lid_back", "lid_front", "runners_back", "runners_front"]) if (groups[k]) groups[k].position.z = lift + dz;
@@ -201,13 +203,13 @@ function run(seq){
 }
 $("toShelf").onclick = () => run([
   {dz: T, ms: 300}, {pull: P.PIN_STROKE, ms: 700, say: "1. Pull the two knobs on the lid."},
-  {dz: T - 25, ms: 700, say: "2. The lid starts to slide down under its own weight."},
+  {dz: T - 25, ms: 700, say: "2. The lids start to slide down out of the body."},
   {pull: 0, ms: 400, say: "3. Let go of the knobs: the pins ride on the runner."},
   {dz: 4, ms: 2600}, {dz: 0, ms: 700, say: "4. The slider's ramp pushes the pins aside, the slider lands on its stop and the pins click into hole A."},
   {dz: 0, ms: 900}]);
 $("toCase").onclick = () => run([
   {dz: 0, ms: 300}, {pull: P.PIN_STROKE, ms: 700, say: "1. Unload the shelf, hold the body, pull the two knobs on a lid."},
-  {dz: 25, ms: 700, say: "2. The body lowers itself on the lids."},
+  {dz: 25, ms: 700, say: "2. The lids start to slide back up into the body."},
   {pull: 0, ms: 400, say: "3. Let go: the pins ride on the runner strip."},
   {dz: T, ms: 2800, say: "4. The slider reaches the top plug and the pins click into hole B: suitcase mode."},
   {dz: T, ms: 900}]);
@@ -220,7 +222,7 @@ $("closeup").onclick = () => {
   if (!cam) return;
   if (close) {
     const p = META.plungers.find(q => q.name === "plunger_back_L");
-    const v = new THREE.Vector3(p.pos[0] - META.centre[0], p.pos[1] - META.centre[1], p.pos[2] - Math.min(META.body_bottom, META.lid_bottom + dz));
+    const v = new THREE.Vector3(p.pos[0] - META.centre[0], p.pos[1] - META.centre[1], p.pos[2] - META.body_bottom);
     const w = v.applyMatrix4(root.matrixWorld);
     ctl.target.copy(w); cam.position.set(w.x - 120, w.y + 50, w.z + 110); if (!xray) setX(true);
   } else { ctl.target.copy(home.t); cam.position.copy(home.p); }
@@ -234,14 +236,14 @@ const COLORS = {body: 0xd9dee4, frames: 0x8ea3b8, lid_back: 0xc8b59a, lid_front:
   if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls) { $("fallback").hidden = false; return; }
   const stage = $("stage");
   scene = new THREE.Scene();
-  cam = new THREE.PerspectiveCamera(32, 1, 5, 20000); cam.position.set(-1150, 700, 1350);
+  cam = new THREE.PerspectiveCamera(32, 1, 5, 20000); cam.position.set(-1250, 550, 1450);
   ren = new THREE.WebGLRenderer({antialias: true, alpha: true}); ren.setPixelRatio(Math.min(2, devicePixelRatio));
   ren.outputEncoding = THREE.sRGBEncoding; stage.prepend(ren.domElement);
-  ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.target.set(0, 300, 0); ctl.enableDamping = true;
+  ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.target.set(0, 100, 0); ctl.enableDamping = true;
   home = {p: cam.position.clone(), t: ctl.target.clone()};
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, .85));
   const d = new THREE.DirectionalLight(0xffffff, .75); d.position.set(-600, 1400, 900); scene.add(d);
-  const grid = new THREE.GridHelper(1400, 28, 0x9aa6b2, 0xc3ccd5); grid.material.opacity = .35; grid.material.transparent = true; scene.add(grid);
+  grid = new THREE.GridHelper(1400, 28, 0x9aa6b2, 0xc3ccd5); grid.material.opacity = .35; grid.material.transparent = true; scene.add(grid);
   root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
   const inner = new THREE.Group(); inner.position.set(-META.centre[0], -META.centre[1], 0); root.add(inner);
   const loader = new THREE.GLTFLoader();
