@@ -4,6 +4,7 @@ pushed out; it must be seated at both ends of travel; (4) end stops; (5) load es
 import json, math
 import build123d as bd
 import slide_lock as M
+import extra_body as E
 
 S = M.load_model()
 rm = set(M.old_runner_bits(S))

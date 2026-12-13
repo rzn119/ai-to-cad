@@ -1,15 +1,15 @@
 # Sliding lids → shelf: lock mechanism
 
-Built on `3d_printing_combined_manufacture_sliding.stp` (the suitcase upright, both lids slid 329 mm down
+Built on `3d_printing_combined_manufacture_sliding2.stp` (earlier: `…_sliding.stp`) (the suitcase upright, both lids slid 329 mm down
 as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding_lid_lock.pdf`,
 `exports/DXF/` (one DXF per sheet + `sliding_lid_lock_all.dxf`). Models: `exports/STEP/`.
 
 ## How it works (per lid side, 4 per suitcase)
 - **Track:** the body frame's 9.3 × 7 mm groove becomes a T-slot: 9.3 mm mouth 3.5 deep, 13.3 mm chamber to
   11.3 deep (an extrusion feature; frame web 2.8, side walls 2.3).
-- **Runner** (POM, dovetail key into the lid rail): T-slider 55 mm long + strip, 384 mm in all. Hole A in
-  the slider (shelf lock), hole B in the strip 329 mm lower (suitcase lock). Replaces the 44 rectangular
-  strips and blocks of the original.
+- **Runner** (POM, dovetail key into the lid rail): T-slider 55 mm long + strip, 369 mm in all (ends 2.6 mm above the front lid's new blocks). Hole A in
+  the slider (shelf lock), hole B in the strip 329 mm lower (suitcase lock). Replaces the remaining rectangular runner strips and tabs
+  near the lid tops (10 parts in sliding2).
 - **Lock pin** (POM, Ø5, knob, moulded leaf spring; housing clipped to the frame's outer side face by two
   pegs): goes through a Ø5.4 hole in the frame wall into hole A or B. It rides on the runner (2.45 mm out on
   the strip, 4.45 on the slider; a 2.5 mm 45° ramp on the slider pushes it aside) and clicks in by itself.
@@ -26,7 +26,16 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
 
-## The suitcase bottom
+## Revision for sliding2.stp
+- The model moved 1020 mm along -y; the foot hinges, the joining rod and most runner strips are gone; two
+  blocks (11.5 x 12 x 43.8) were added at the bottom of the front lid's side rails.
+- The runner strip now ends at z -474 (2.6 mm above those blocks) and the lock pin moved up 10 mm to z -140
+  (shelf mode), so hole B (-469) still fits on the strip. Housing moved with it. Travel, T-slot, stop and plug
+  unchanged.
+- The bottom comes from sliding2 itself (a surface body); the casters still come from
+  `3d_printing_combined_manufacture2.stp` (sliding2 has none). The rod and corner plates are no longer added.
+
+## The suitcase bottom (first version)
 The sliding file holds the bottom as a surface body (not a solid) and has no casters. The bottom, the four
 swivel casters, the joining rod under the bottom and the two corner plates are taken from
 `3d_printing_combined_manufacture2.stp` and moved into place (`src/extra_body.py`; the two files' bottoms

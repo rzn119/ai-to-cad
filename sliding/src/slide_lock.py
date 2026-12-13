@@ -1,5 +1,5 @@
 """Sliding-lid lock for the suitcase -> shelf conversion, built on
-3d_printing_combined_manufacture_sliding.stp (mm, the file's coordinates; z up).
+3d_printing_combined_manufacture_sliding2.stp (mm, the file's coordinates; z up).
 
 The model shows SHELF MODE: both lids slid TRAVEL down out of the body; they stand on the floor and hold
 the body up. SUITCASE MODE: the lids TRAVEL higher, flush with the body's top and bottom.
@@ -26,22 +26,23 @@ ROOT = Path(__file__).resolve().parent.parent
 TRAVEL = 329.0                      # lid flush with the body top (280) and its rail end with the body bottom
 FRAME_Z0, FRAME_Z1 = -182.4, 280.0
 SIDES = {"L": (7172.95, -1), "R": (7476.55, +1)}     # slot centre line, outer side (-x on the left, +x on the right)
-LIDS = {"back": (78.3, -1), "front": (-134.465, +1)}  # contact face y (just clear of the lid rails), +u direction in y
-FRAME_IDX = {"back": 81, "front": 85}
+DY = -1020.0                         # sliding2.stp sits 1020 mm further along -y than sliding.stp
+LIDS = {"back": (78.3 + DY, -1), "front": (-134.465 + DY, +1)}  # contact face y (just clear of the lid rails), +u in y
+FRAME_IDX = {"back": 28, "front": 25}
 MEMBER = 8.95                        # half width of the frame side member
 
 NECK, NECK_U = 4.65, 3.5             # T-slot mouth: half width, depth
 HEAD, HEAD_U = 6.65, 11.3            # T-slot chamber: half width, total depth
 R_NECK, R_HEAD, R_HEAD_U0, R_HEAD_U1 = 4.45, 6.45, 3.7, 7.0     # runner (0.2 clear)
 SLIDER_Z = (-160.0, -105.0)          # shelf-mode z
-STRIP_Z = (-489.0, -160.0)           # ends 2 mm above the lid's foot hinge
+STRIP_Z = (-474.0, -160.0)           # ends 2.6 mm above the front lid's new blocks (z -476.6)
 STRIP_U = 6.4
 SLOT_TOP = SLIDER_Z[1] + TRAVEL + 0.3          # 224.3: slider stops 0.3 under the top plug
 STOP_Z = (-168.0, SLIDER_Z[0])                  # stop insert
-PIN_Z, PIN_U, PIN_D, HOLE_D = -150.0, 3.8, 5.0, 5.4
+PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 3.8, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end
 PIN_TIP_IN = 2.0                     # engaged tip: 2.0 mm from the slot centre line
 PIN_STROKE = 4.85                    # pulled: tip 0.4 clear of the slider's side
-HOUSING = dict(z=(-162.0, -138.0), u=(0.6, 13.5), t=4.0)
+HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 13.5), t=4.0)
 KNOB_D, KNOB_T = 11.0, 6.0
 CHAMFER = 2.5                        # 45 deg lead-in on the slider's lower outer edge (pushes the pin out)
 
@@ -135,7 +136,7 @@ def new_frame(frame, lid):
 
 
 def load_model():
-    return bd.import_brep(str(ROOT / "build" / "solids.brep")).solids()
+    return bd.import_brep(str(ROOT / "build" / "solids2.brep")).solids()
 
 
 def old_runner_bits(S):
@@ -145,7 +146,7 @@ def old_runner_bits(S):
         b = s.bounding_box()
         if abs(b.size.X - 8.9) < 0.15 and b.size.Y <= 7.05 and \
                 any(abs((b.min.X + b.max.X) / 2 - xc) < 0.6 for xc, _ in SIDES.values()) and \
-                (71.2 <= b.min.Y <= 78.4 or -134.6 <= b.max.Y <= -127.4):
+                (71.2 + DY <= b.min.Y <= 78.4 + DY or -134.6 + DY <= b.max.Y <= -127.4 + DY):
             out.append(k)
     return out
 
@@ -153,8 +154,8 @@ def old_runner_bits(S):
 def is_lid(s, lid):
     b = s.bounding_box()
     cy, cz = (b.min.Y + b.max.Y) / 2, (b.min.Z + b.max.Z) / 2
-    on_side = cy > -28 if lid == "back" else cy < -28
-    return on_side and ((b.min.Y >= 76.5 or b.max.Y <= -132.5) and b.max.Z <= -40 or cz < -300)
+    on_side = cy > -28 + DY if lid == "back" else cy < -28 + DY
+    return on_side and ((b.min.Y >= 76.5 + DY or b.max.Y <= -132.5 + DY) and b.max.Z <= -40 or cz < -300)
 
 
 @model
@@ -163,7 +164,7 @@ def slide_lock_detail():
     lid, side = "back", "L"
     xc, _ = SIDES[side]
     S = load_model()
-    win = bd.Pos(xc - 25, 40, -200) * bd.Box(50, 70, 120, align=(bd.Align.MIN,) * 3)
+    win = bd.Pos(xc - 25, 40 + DY, -200) * bd.Box(50, 70, 120, align=(bd.Align.MIN,) * 3)
     fr = new_frame(S[FRAME_IDX[lid]], lid) & win
     kids = []
     for nm, shp, col in (("frame", fr, "#9fb3c8"), ("runner", runner(lid, side) & win, "#e8a33d"),
