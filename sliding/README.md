@@ -26,15 +26,6 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
 
-## Revision: pin inside the slider
-- The pin used to sit at depth 3.8 (1.3-6.3), half below the 3.3 mm slider head. The head is now 7.2 deep
-  (u 3.7-10.9, 0.4 from the slot's back) and the pin is centred in it at u 7.3, with 1.1 mm walls above and
-  below: checked, 0 mm3 of pin outside the head at every corner, both modes.
-- A strip deep enough to hold the suitcase hole at that depth would block the stop insert, so the strip is gone:
-  each frame side has TWO pins, the lower one (z -140) for shelf mode and the upper one (329 higher) for suitcase
-  mode, into the SAME hole in the slider. Ramps on both ends of the slider push a pin aside. The runner is the
-  55 mm slider only; the stop insert is a solid block. Pins and housings: 8 each.
-
 ## Revision for sliding2.stp
 - The model moved 1020 mm along -y; the foot hinges, the joining rod and most runner strips are gone; two
   blocks (11.5 x 12 x 43.8) were added at the bottom of the front lid's side rails.

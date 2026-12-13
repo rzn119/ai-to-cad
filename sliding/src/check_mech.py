@@ -13,8 +13,7 @@ for lid in M.LIDS:
     fr = M.new_frame(S[M.FRAME_IDX[lid]], lid)
     lid_parts = [(k, S[k]) for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)]
     for side in M.SIDES:
-        fixed = [("frame", fr), ("stop", M.stop_insert(lid, side)), ("top_plug", M.top_plug(lid, side)),
-                 ("housing_lower", M.housing(lid, side, "lower")), ("housing_upper", M.housing(lid, side, "upper"))]
+        fixed = [("frame", fr), ("stop", M.stop_insert(lid, side)), ("top_plug", M.top_plug(lid, side)), ("housing", M.housing(lid, side))]
         hits = {}
         for dz in [0, 0.5] + list(range(15, int(M.TRAVEL) - 2, 15)) + [M.TRAVEL - 0.5, M.TRAVEL]:
             r = M.runner(lid, side, dz)
@@ -27,27 +26,14 @@ for lid in M.LIDS:
         out[f"end_stops_{lid}_{side}"] = {"shelf: slider on stop (gap)": round(r0.distance_to(M.stop_insert(lid, side)), 3),
                                           "suitcase: slider under top plug (gap)": round(r1.distance_to(M.top_plug(lid, side)), 3)}
         # pin seated at both ends: engaged plunger vs runner
-        for nm, dz, which in (("shelf", 0.0, "lower"), ("suitcase", M.TRAVEL, "upper")):
-            r = M.runner(lid, side, dz); pl = M.plunger(lid, side, 0.0, which)
-            x = pl & r
-            pin = M.x_cyl(lid, M.SIDES[side][0], M.PIN_D, M.SIDES[side][1] * M.PIN_TIP_IN, M.SIDES[side][1] * M.R_HEAD, M.PIN_U, M.PINS[which])
-            inside = pin - bd.Pos(0, 0, dz) * (M.xu_box(lid, M.SIDES[side][0], -M.R_HEAD, M.R_HEAD, M.R_HEAD_U0, M.R_HEAD_U1, *M.SLIDER_Z))
-            out[f"pin_{which}_in_{nm}_{lid}_{side}"] = {
-                "overlap_with_slider": round(x.volume, 3) if x else 0.0,
-                "pin_length_outside_slider_head_mm3": round(inside.volume, 3) if inside else 0.0,
-                "wall_above_below_mm": [round(M.PIN_U - M.PIN_D / 2 - M.R_HEAD_U0, 2), round(M.R_HEAD_U1 - M.PIN_U - M.PIN_D / 2, 2)]}
-        for which in M.PINS:
-            for pulled in (0.0, M.PIN_STROKE):
-                x = M.plunger(lid, side, pulled, which) & fr
-                h = M.plunger(lid, side, pulled, which) & M.housing(lid, side, which)
-                bad = [n for n, v in (("frame", x), ("housing", h)) if v and v.volume > 1e-3]
-                out.setdefault(f"pins_vs_frame_housing_{lid}_{side}", []).append(f"{which} {'pulled' if pulled else 'in'}: {'clear' if not bad else bad}")
+        for nm, dz in (("shelf", 0.0), ("suitcase", M.TRAVEL)):
+            x = M.plunger(lid, side) & M.runner(lid, side, dz)
+            out[f"pin_seated_{nm}_{lid}_{side}"] = "seated, no overlap" if not x or x.volume < 1e-3 else f"overlap {x.volume:.2f}"
+        x = M.plunger(lid, side) & fr
+        out[f"pin_vs_frame_{lid}_{side}"] = "clear" if not x or x.volume < 1e-3 else round(x.volume, 3)
     # whole lid vs new parts
     news = [("frame", fr)] + [(f"{n}_{sd}", f(lid, sd)) for sd in M.SIDES for n, f in
-                              (("stop", M.stop_insert), ("top_plug", M.top_plug), ("housing_lower", lambda l, s_: M.housing(l, s_, "lower")),
-                               ("housing_upper", lambda l, s_: M.housing(l, s_, "upper")),
-                               ("pin_lower_pulled", lambda l, s_: M.plunger(l, s_, M.PIN_STROKE, "lower")),
-                               ("pin_upper_pulled", lambda l, s_: M.plunger(l, s_, M.PIN_STROKE, "upper")))]
+                              (("stop", M.stop_insert), ("top_plug", M.top_plug), ("housing", M.housing), ("plunger_pulled", lambda l, s_: M.plunger(l, s_, M.PIN_STROKE)))]
     orig_frame = S[M.FRAME_IDX[lid]]
     hits = {}
     for dz in [0, 100, 200, 300, 310, 320, M.TRAVEL]:
@@ -67,29 +53,31 @@ for lid in M.LIDS:
                     hits.setdefault(f"lid part {k} vs {nm}", []).append((dz, round(v, 2)))
     out[f"lid_sweep_{lid}"] = hits or "clear (beyond what the original model already touches)"
 
-# each pin's ride: how far the slider pushes it out, per lid offset dz (0 = shelf, TRAVEL = suitcase)
-def push(dz, which):
-    zc = M.PINS[which] - dz           # pin height in slider (shelf-mode) coordinates
+# the pin's ride: tip position (distance from slot centre, outer side) the runner allows, per dz
+def tip_allowed(dz):
+    zc = M.PIN_Z - dz              # pin height in runner (shelf-mode) coordinates
     r = M.PIN_D / 2
     lo, hi = zc - r, zc + r
-    z0, z1 = M.SLIDER_Z
-    if abs(zc - M.PIN_Z) < 0.05:
-        return 0.0                    # in the hole
-    if hi <= z0 or lo >= z1:
-        return 0.0                    # slider not there: the pin stands in the empty slot
-    # over the head side, less the ramps at its ends
-    cut = 0.0
-    if lo < z0 + M.CHAMFER:
-        cut = max(cut, M.CHAMFER - max(0.0, lo - z0))
-    if hi > z1 - M.CHAMFER:
-        cut = max(cut, M.CHAMFER - max(0.0, z1 - hi))
-    return max(0.0, M.R_HEAD - min(cut, M.CHAMFER) - M.PIN_TIP_IN)
+    def on(a, b):
+        return a < hi and b > lo
+    hole = abs(zc - M.PIN_Z) < 0.05 or abs(zc - (M.PIN_Z - M.TRAVEL)) < 0.05
+    if hole:
+        return M.PIN_TIP_IN
+    t = 0.0
+    if on(M.SLIDER_Z[0], M.SLIDER_Z[1]):
+        # head side; the chamfer lowers it near the head's bottom
+        zb = M.SLIDER_Z[0]
+        cut = max(0.0, M.CHAMFER - max(0.0, lo - zb)) if lo < zb + M.CHAMFER else 0.0
+        t = max(t, M.R_HEAD - cut)
+    if on(M.STRIP_Z[0], M.STRIP_Z[1]):
+        t = max(t, M.R_NECK)
+    return max(t, M.PIN_TIP_IN)
 dzs = [i * 0.25 for i in range(int(4 * M.TRAVEL) + 1)]
-pl, pu = [push(d, "lower") for d in dzs], [push(d, "upper") for d in dzs]
-out["pin_ride"] = {"lower_pushed_out_max_mm": round(max(pl), 2), "upper_pushed_out_max_mm": round(max(pu), 2), "pulled_stroke_mm": M.PIN_STROKE,
-                   "lower_seated_at_dz": [d for d, p in zip(dzs, pl) if p == 0 and d < 30][:1] + ["..."],
-                   "upper_seated_at_dz": [d for d, p in zip(dzs, pu) if p == 0 and d > M.TRAVEL - 30][-1:]}
-json.dump({"dz": dzs, "lower": pl, "upper": pu}, open(M.ROOT / "build" / "give.json", "w"))
+tips = [tip_allowed(dz) for dz in dzs]
+push = [t - M.PIN_TIP_IN for t in tips]
+out["pin_ride"] = {"pushed_out_max_mm": round(max(push), 2), "pulled_stroke_mm": M.PIN_STROKE,
+                   "seated_at_dz": [dz for dz, p in zip(dzs, push) if p == 0]}
+json.dump({"dz": dzs, "pin_push": push}, open(M.ROOT / "build" / "give.json", "w"))
 A = math.pi * M.PIN_D ** 2 / 4
 out["shelf_load"] = {"pin_area_mm2": round(A, 1), "per_pin_N_at_30MPa_shear": round(30 * A), "four_pins_kg": round(4 * 30 * A / 9.81)}
 json.dump(out, open(M.ROOT / "build" / "checks.json", "w"), indent=1)

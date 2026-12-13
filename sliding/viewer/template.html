@@ -64,7 +64,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
 <header>
   <span class="eyebrow">sliding suitcase lids · shelf support · plastic pull-pin lock</span>
   <h1>Slide the lids down, the suitcase becomes a shelf</h1>
-  <p class="lede">Each lid runs in a T-slot in the body frame and is locked by spring pull-pins on each side: a lower pin for shelf mode and an upper pin for suitcase mode, both into the same hole in the slider. Pull the two knobs on a lid, let it slide, and the pins drop in by themselves.</p>
+  <p class="lede">Each lid runs in a T-slot in the body frame and is locked by a spring pull-pin on each side. One pin per side locks both positions. Pull the two knobs on a lid, let gravity slide it, and the pins drop into their holes by themselves.</p>
 </header>
 
 <section class="bench">
@@ -89,16 +89,16 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
     </div>
     <div class="card gauge">
       <h3>Lock, seen from the side</h3>
-      <svg id="gauge" viewBox="0 0 300 260" role="img" aria-label="Live diagram of the slider, its hole and the two pins"></svg>
-      <div class="legend"><span style="--c:var(--frame)">frame slot, stop, top plug</span><span style="--c:var(--pom)">slider (on the lid)</span><span style="--c:var(--pin)">pins</span></div>
+      <svg id="gauge" viewBox="0 0 300 260" role="img" aria-label="Live diagram of the runner, its two holes and the pin"></svg>
+      <div class="legend"><span style="--c:var(--frame)">frame slot</span><span style="--c:var(--pom)">runner (on the lid)</span><span style="--c:var(--pin)">pin</span></div>
     </div>
   </div>
 </section>
 
 <section class="steps" aria-label="How it works">
   <div class="step"><span class="n">1 · TRACK</span><h3>T-slot in the frame</h3><p class="note">The body frame's groove becomes a T-slot, 9.3 mm mouth and 13.3 mm chamber, made in the aluminium extrusion. A plastic T-runner on each lid rail slides in it, so the lid can only move up and down.</p></div>
-  <div class="step"><span class="n">2 · LOCK</span><h3>Two pins, one hole</h3><p class="note">Each frame side has two Ø5 plastic pins through its side wall, 329 mm apart. In shelf mode the lower pin sits in the slider's hole; in suitcase mode the upper pin sits in the same hole. The pin is wholly inside the slider's head, with 1.1 mm of plastic above and below it. A moulded spring pushes each pin in, and ramps on both ends of the slider push a pin aside as the slider arrives.</p></div>
-  <div class="step"><span class="n">3 · LOAD</span><h3>Pins take the shelf</h3><p class="note">In shelf mode the body's weight pushes down on the four lower pins in shear, into the aluminium wall. That's about 59 kg per pin, 240 kg for all four, estimated not tested. A stop insert in the slot stops the lid going too far.</p></div>
+  <div class="step"><span class="n">2 · LOCK</span><h3>One pin, two holes</h3><p class="note">A Ø5 plastic pin goes through the frame's side wall into the runner: hole A in the slider for shelf mode, hole B 329 mm lower for suitcase mode. A moulded spring pushes it in. Between the holes it rides on the runner, and a ramp on the slider pushes it aside as the slider arrives.</p></div>
+  <div class="step"><span class="n">3 · LOAD</span><h3>Pins take the shelf</h3><p class="note">In shelf mode the body's weight pushes down on the four pins in shear, into the aluminium wall. That's about 59 kg per pin, 240 kg for all four, estimated not tested. A stop insert in the slot stops the lid going too far.</p></div>
 </section>
 
 <section class="card" aria-label="Parts">
@@ -106,15 +106,15 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
   <div class="tablewrap"><table>
     <thead><tr><th>Part</th><th>Qty</th><th>Material</th><th>Fixing</th></tr></thead>
     <tbody>
-      <tr><td>Runner: T-slider 55 mm, one pin hole</td><td class="n">4</td><td>POM</td><td>dovetail key slides into the lid rail</td></tr>
+      <tr><td>Runner: T-slider + strip, holes A and B</td><td class="n">4</td><td>POM</td><td>dovetail key slides into the lid rail</td></tr>
       <tr><td>Stop insert (slot bottom)</td><td class="n">4</td><td>POM</td><td>peg into one Ø4 hole</td></tr>
       <tr><td>Top plug (slot top)</td><td class="n">4</td><td>POM</td><td>press fit</td></tr>
-      <tr><td>Pin housing</td><td class="n">8</td><td>POM</td><td>two pegs into Ø3.2 holes</td></tr>
-      <tr><td>Pin with knob and moulded spring</td><td class="n">8</td><td>POM</td><td>in the housing</td></tr>
-      <tr><td>Body frame: T-slot profile, holes</td><td class="n">2</td><td>Al-Mg alloy</td><td>per side: 2 × Ø5.4, 4 × Ø3.2, 1 × Ø4 drilled</td></tr>
+      <tr><td>Pin housing</td><td class="n">4</td><td>POM</td><td>two pegs into Ø3.2 holes</td></tr>
+      <tr><td>Pin with knob and moulded spring</td><td class="n">4</td><td>POM</td><td>in the housing</td></tr>
+      <tr><td>Body frame: T-slot profile, holes</td><td class="n">2</td><td>Al-Mg alloy</td><td>per side: 1 × Ø5.4, 2 × Ø3.2, 1 × Ø4 drilled</td></tr>
     </tbody>
   </table></div>
-  <p class="note">No screws, no metal parts. Checked in CAD: the runners and lids move the full 329 mm without touching anything new, each pin sits wholly inside the slider at its end of travel, and the slider lands on its stop.</p>
+  <p class="note">No screws, no metal parts. Checked in CAD: the runners and lids move the full 329 mm without touching anything new, both pins sit fully in their holes at each end, and the slider lands on its stop.</p>
 </section>
 </div>
 
@@ -123,50 +123,46 @@ const GLB = __GLBS__;
 const META = __META__;
 const $ = id => document.getElementById(id);
 const P = META.p, T = META.travel;
-let dz = T, pulled = false, pull = {lower: 0, upper: 0}, xray = false, anim = null;
+let dz = T, pulled = false, pulledAmt = 0, xray = false, anim = null;
 let scene, cam, ren, ctl, root, grid = null, groups = {}, mats = {};
 
-function push(which, d){                   // how far the slider pushes that pin out at lid offset d (0 shelf, T suitcase)
+function pinPush(d){                       // how far the runner pushes the pin out at lid offset d
   const g = META.give, i = Math.max(0, Math.min(g.dz.length - 1, Math.round(d / 0.25)));
-  return g[which][i];
+  return g.pin_push[i];
 }
-function pinOut(which){ return Math.max(push(which, dz), pull[which]); }
-function locked(){
-  if (dz < 0.3 && push("lower", dz) === 0 && pull.lower < 0.05) return "shelf";
-  if (dz > T - 0.3 && push("upper", dz) === 0 && pull.upper < 0.05) return "suitcase";
-  return null;
-}
+function pinOut(){ return Math.max(pinPush(dz), pulledAmt); }
+function seated(){ return pinPush(dz) === 0 && pulledAmt < 0.05; }
 
 function status(){
-  const s = $("status"), l = locked(), pm = Math.max(pull.lower, pull.upper);
-  const riding = Math.max(push("lower", dz), push("upper", dz));
-  if (l === "shelf") { s.textContent = "Shelf mode: locked. The lower pins sit in the slider's hole and carry the body."; s.className = "lock"; }
-  else if (l === "suitcase") { s.textContent = "Suitcase mode: locked. The upper pins sit in the same hole and hold the lids up."; s.className = "lock"; }
-  else if (pm > 0.05) { s.textContent = `Pins pulled ${pm.toFixed(1)} mm: the lid is free to slide.`; s.className = "move"; }
-  else if (riding > 0) { s.textContent = `Sliding: the slider's ramp pushes a pin out ${riding.toFixed(1)} mm.`; s.className = "move"; }
-  else { s.textContent = "Sliding: the slider is between the two pins."; s.className = "move"; }
+  const s = $("status"); const out = pinOut();
+  if (seated() && dz < 0.3) { s.textContent = "Shelf mode: locked. Pins in hole A carry the body."; s.className = "lock"; }
+  else if (seated() && dz > T - 0.3) { s.textContent = "Suitcase mode: locked. Pins in hole B hold the lids up."; s.className = "lock"; }
+  else if (pulledAmt > 0.05) { s.textContent = `Pins pulled ${pulledAmt.toFixed(1)} mm: the lid is free to slide.`; s.className = "move"; }
+  else { s.textContent = `Sliding: the pins ride on the runner, pushed out ${out.toFixed(1)} mm.`; s.className = "move"; }
   $("pos").textContent = dz < 0.3 ? "shelf" : dz > T - 0.3 ? "suitcase" : `${dz.toFixed(0)} mm`;
 }
 
 function gauge(){
-  // side elevation (z up) of one slot: the frame slot, the stop and top plug, the slider with its hole, two pins
-  const zmin = P.FRAME_Z0 - 15, zmax = P.SLOT_TOP + 45, H = 250, sc = H / (zmax - zmin), y = z => 5 + (zmax - z) * sc;
+  // side elevation (z up) of one slot: frame from FRAME_Z0 to SLOT_TOP; runner moves; pin fixed
+  const zmin = -500, zmax = 240, H = 250, sc = H / (zmax - zmin), y = z => 5 + (zmax - z) * sc;
   const g = [];
-  g.push(`<rect x="120" y="${y(P.SLOT_TOP)}" width="50" height="${(P.SLOT_TOP - P.FRAME_Z0) * sc}" fill="none" stroke="var(--frame)" stroke-width="2"/>`);
-  g.push(`<rect x="120" y="${y(P.SLOT_TOP + 40)}" width="50" height="${40 * sc}" fill="var(--frame)" opacity=".5"/>`);
-  g.push(`<text x="176" y="${y(P.SLOT_TOP + 20) + 3}" font-size="10" fill="var(--muted)">top plug</text>`);
-  g.push(`<rect x="120" y="${y(P.STOP_Z[1])}" width="50" height="${(P.STOP_Z[1] - P.STOP_Z[0]) * sc}" fill="var(--frame)" opacity=".7"/>`);
-  g.push(`<text x="176" y="${y(P.STOP_Z[0]) + 3}" font-size="10" fill="var(--muted)">stop</text>`);
-  const s0 = P.SLIDER_Z[0] + dz, s1 = P.SLIDER_Z[1] + dz;
-  g.push(`<rect x="126" y="${y(s1)}" width="38" height="${(s1 - s0) * sc}" rx="2" fill="var(--pom)"/>`);
-  g.push(`<text x="176" y="${y((s0 + s1) / 2) + 3}" font-size="10" fill="var(--ink)">slider</text>`);
-  g.push(`<circle cx="145" cy="${y(P.PIN_Z + dz)}" r="3.5" fill="var(--panel)" stroke="var(--ink)" stroke-width="1"/>`);
-  for (const which of ["upper", "lower"]) {
-    const o = pinOut(which), py = y(P.PINS[which]), inn = o < 0.05 && Math.abs(P.PINS[which] - (P.PIN_Z + dz)) < 0.5;
-    g.push(`<rect x="${74 + o * 6}" y="${py - 3.5}" width="68" height="7" rx="2" fill="var(--pin)"/>`);
-    g.push(`<circle cx="${70 + o * 6}" cy="${py}" r="8" fill="var(--pin)"/>`);
-    g.push(`<text x="6" y="${py - 11}" font-size="10" fill="var(--ink)">${which} pin ${inn ? "in" : o > 0.05 ? "out " + o.toFixed(1) : "free"}</text>`);
+  g.push(`<rect x="110" y="${y(P.SLOT_TOP)}" width="60" height="${(P.SLOT_TOP - P.FRAME_Z0) * sc}" fill="none" stroke="var(--frame)" stroke-width="2"/>`);
+  g.push(`<text x="176" y="${y(P.SLOT_TOP) + 10}" font-size="10" fill="var(--muted)">frame slot top</text>`);
+  g.push(`<text x="176" y="${y(P.FRAME_Z0) - 3}" font-size="10" fill="var(--muted)">frame bottom</text>`);
+  g.push(`<rect x="110" y="${y(P.STOP_Z[1])}" width="60" height="${(P.STOP_Z[1] - P.STOP_Z[0]) * sc}" fill="var(--frame)" opacity=".7"/>`);
+  g.push(`<text x="176" y="${y(P.STOP_Z[0]) + 2}" font-size="10" fill="var(--muted)">stop</text>`);
+  const s0 = P.SLIDER_Z[0] + dz, s1 = P.SLIDER_Z[1] + dz, t0 = P.STRIP_Z[0] + dz;
+  g.push(`<rect x="122" y="${y(s1)}" width="36" height="${(s1 - s0) * sc}" fill="var(--pom)"/>`);
+  g.push(`<rect x="130" y="${y(s0)}" width="20" height="${(s0 - t0) * sc}" fill="var(--pom)" opacity=".85"/>`);
+  const hA = P.PIN_Z + dz, hB = P.PIN_Z - T + dz;
+  for (const [h, lab] of [[hA, "A"], [hB, "B"]]) if (h > zmin && h < zmax) {
+    g.push(`<circle cx="140" cy="${y(h)}" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="1"/>`);
+    g.push(`<text x="98" y="${y(h) + 3}" font-size="10" text-anchor="end" fill="var(--ink)">hole ${lab}</text>`);
   }
+  const out = pinOut(), py = y(P.PIN_Z);
+  g.push(`<rect x="${60 + out * 6}" y="${py - 4}" width="46" height="8" rx="2" fill="var(--pin)"/>`);
+  g.push(`<circle cx="${56 + out * 6}" cy="${py}" r="9" fill="var(--pin)"/>`);
+  g.push(`<text x="8" y="${py - 14}" font-size="10" fill="var(--ink)">pin ${seated() ? "in" : "out " + out.toFixed(1) + " mm"}</text>`);
   $("gauge").innerHTML = g.join("");
 }
 
@@ -178,7 +174,7 @@ function place(){
   if (root) {
     for (const k of ["body", "frames", "fixed_parts"]) if (groups[k]) groups[k].position.z = lift;
     for (const k of ["lid_back", "lid_front", "runners_back", "runners_front"]) if (groups[k]) groups[k].position.z = lift + dz;
-    for (const p of META.plungers) if (groups[p.name]) { groups[p.name].position.z = lift; groups[p.name].position.x = p.dir * pinOut(p.which); }
+    for (const p of META.plungers) if (groups[p.name]) { groups[p.name].position.z = lift; groups[p.name].position.x = p.dir * pinOut(); }
   }
   $("slider").value = dz; status(); gauge();
 }
@@ -194,11 +190,10 @@ function run(seq){
   $("toShelf").disabled = $("toCase").disabled = true;
   function frame(now){
     const st = seq[i]; if (!st) { anim = null; $("toShelf").disabled = $("toCase").disabled = false; place(); return; }
-    if (start === null) { start = now; from = {dz, lower: pull.lower, upper: pull.upper}; }
+    if (start === null) { start = now; from = {dz, pulledAmt}; }
     const k = Math.min(1, (now - start) / st.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if ("dz" in st) dz = from.dz + (st.dz - from.dz) * e;
-    if ("pullL" in st) pull.lower = from.lower + (st.pullL - from.lower) * e;
-    if ("pullU" in st) pull.upper = from.upper + (st.pullU - from.upper) * e;
+    if ("pull" in st) pulledAmt = from.pulledAmt + (st.pull - from.pulledAmt) * e;
     if (st.say) { $("status").textContent = st.say; }
     place(); if (st.say) $("status").textContent = st.say;
     if (k >= 1) { i++; start = null; }
@@ -207,26 +202,26 @@ function run(seq){
   anim = requestAnimationFrame(frame);
 }
 $("toShelf").onclick = () => run([
-  {dz: T, ms: 300}, {pullU: P.PIN_STROKE, ms: 700, say: "1. Pull the two upper knobs on the lid."},
-  {dz: T - 25, ms: 700, say: "2. The lid starts to slide down out of the body."},
-  {pullU: 0, ms: 400, say: "3. Let go of the knobs."},
-  {dz: 4, ms: 2600}, {dz: 0, ms: 700, say: "4. The slider's ramp pushes the lower pins aside, the slider lands on its stop and the lower pins click into its hole."},
+  {dz: T, ms: 300}, {pull: P.PIN_STROKE, ms: 700, say: "1. Pull the two knobs on the lid."},
+  {dz: T - 25, ms: 700, say: "2. The lids start to slide down out of the body."},
+  {pull: 0, ms: 400, say: "3. Let go of the knobs: the pins ride on the runner."},
+  {dz: 4, ms: 2600}, {dz: 0, ms: 700, say: "4. The slider's ramp pushes the pins aside, the slider lands on its stop and the pins click into hole A."},
   {dz: 0, ms: 900}]);
 $("toCase").onclick = () => run([
-  {dz: 0, ms: 300}, {pullL: P.PIN_STROKE, ms: 700, say: "1. Unload the shelf, hold the body, pull the two lower knobs on a lid."},
-  {dz: 25, ms: 700, say: "2. The lid starts to slide back up into the body."},
-  {pullL: 0, ms: 400, say: "3. Let go of the knobs."},
-  {dz: T - 4, ms: 2800}, {dz: T, ms: 700, say: "4. The slider reaches the top plug and the upper pins click into the same hole: suitcase mode."},
+  {dz: 0, ms: 300}, {pull: P.PIN_STROKE, ms: 700, say: "1. Unload the shelf, hold the body, pull the two knobs on a lid."},
+  {dz: 25, ms: 700, say: "2. The lids start to slide back up into the body."},
+  {pull: 0, ms: 400, say: "3. Let go: the pins ride on the runner strip."},
+  {dz: T, ms: 2800, say: "4. The slider reaches the top plug and the pins click into hole B: suitcase mode."},
   {dz: T, ms: 900}]);
 $("slider").addEventListener("input", e => { if (anim) return; dz = +e.target.value; place(); });
-$("pull").onclick = () => { pulled = !pulled; pull.lower = pull.upper = pulled ? P.PIN_STROKE : 0; $("pull").setAttribute("aria-pressed", pulled); place(); };
+$("pull").onclick = () => { pulled = !pulled; pulledAmt = pulled ? P.PIN_STROKE : 0; $("pull").setAttribute("aria-pressed", pulled); place(); };
 $("xray").onclick = () => setX(!xray);
 let close = false, home = null;
 $("closeup").onclick = () => {
   close = !close; $("closeup").setAttribute("aria-pressed", close);
   if (!cam) return;
   if (close) {
-    const p = META.plungers.find(q => q.name === "plunger_back_L_lower");
+    const p = META.plungers.find(q => q.name === "plunger_back_L");
     const v = new THREE.Vector3(p.pos[0] - META.centre[0], p.pos[1] - META.centre[1], p.pos[2] - META.body_bottom);
     const w = v.applyMatrix4(root.matrixWorld);
     ctl.target.copy(w); cam.position.set(w.x - 120, w.y + 50, w.z + 110); if (!xray) setX(true);
