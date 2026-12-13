@@ -8,13 +8,15 @@ Per lid side (4 per suitcase), plastic only, no screws:
   frame   : the body frame's rectangular groove becomes a T-slot (an extrusion feature); one 5.4 mm hole
             through the outer side wall for the lock pin, two 3.2 mm holes for the pin housing's pegs and one
             4 mm hole for the stop insert's peg.
-  runner  : POM, keyed into the lid rail: a T-slider (keeps the lid in the slot; the shelf-mode pin hole is in
-            it) and a strip below it (the suitcase-mode pin hole).
+  runner  : POM T-slider, keyed into the lid rail; keeps the lid in the slot. Its head fills the slot's chamber
+            and holds the one pin hole, so the pin sits wholly inside the slider.
   stop    : POM insert in the slot's lower end; the T-slider lands on it in shelf mode (no over-travel).
   top plug: POM, closes the slot's top end; the T-slider stops under it in suitcase mode.
-  lock pin: POM plunger with knob in a POM housing clipped to the frame's outer side face; a moulded spring
-            pushes it in. It rides on the runner and drops into a hole at each end of travel. Pull the knob
-            to release. The pin carries the shelf load in shear into the frame wall.
+  lock pins: two per frame side: the LOWER pin holds the slider in shelf mode, the UPPER pin (TRAVEL higher)
+            in suitcase mode; both go into the same hole in the slider. POM plunger with knob in a POM housing
+            clipped to the frame's outer side face; a moulded spring pushes it in; ramps on the slider's ends push
+            it aside as the slider arrives. Pull the knob to release. The lower pins carry the shelf load in
+            shear into the frame wall.
 Coordinates: x across, u = depth from the lid/frame contact face into the frame, z up.
 """
 import math
@@ -33,18 +35,17 @@ MEMBER = 8.95                        # half width of the frame side member
 
 NECK, NECK_U = 4.65, 3.5             # T-slot mouth: half width, depth
 HEAD, HEAD_U = 6.65, 11.3            # T-slot chamber: half width, total depth
-R_NECK, R_HEAD, R_HEAD_U0, R_HEAD_U1 = 4.45, 6.45, 3.7, 7.0     # runner (0.2 clear)
+R_NECK, R_HEAD, R_HEAD_U0, R_HEAD_U1 = 4.45, 6.45, 3.7, 10.9    # runner (0.2 clear; 0.4 from the slot's back)
 SLIDER_Z = (-160.0, -105.0)          # shelf-mode z
-STRIP_Z = (-474.0, -160.0)           # ends 2.6 mm above the front lid's new blocks (z -476.6)
-STRIP_U = 6.4
 SLOT_TOP = SLIDER_Z[1] + TRAVEL + 0.3          # 224.3: slider stops 0.3 under the top plug
 STOP_Z = (-168.0, SLIDER_Z[0])                  # stop insert
-PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 3.8, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end
+PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 7.3, 5.0, 5.4   # lower pin (shelf mode); centred in the slider's head
+PINS = {"lower": PIN_Z, "upper": PIN_Z + TRAVEL}      # the upper pin holds the slider in suitcase mode
 PIN_TIP_IN = 2.0                     # engaged tip: 2.0 mm from the slot centre line
 PIN_STROKE = 4.85                    # pulled: tip 0.4 clear of the slider's side
-HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 13.5), t=4.0)
+HOUSING = dict(dz=12.0, u=(0.6, 13.5), t=4.0)          # +- dz about the pin
 KNOB_D, KNOB_T = 11.0, 6.0
-CHAMFER = 2.5                        # 45 deg lead-in on the slider's lower outer edge (pushes the pin out)
+CHAMFER = 2.5                        # 45 deg lead-in on the slider's outer top and bottom edges (pushes a pin out)
 
 
 def xu_box(lid, xc, x0, x1, u0, u1, z0, z1):
@@ -67,27 +68,24 @@ def slot(lid, xc, z0=FRAME_Z0 - 1, z1=SLOT_TOP):
 def runner(lid, side, dz=0.0):
     xc, o = SIDES[side]
     head = xu_box(lid, xc, -R_HEAD, R_HEAD, R_HEAD_U0, R_HEAD_U1, *SLIDER_Z)
-    # lead-in chamfer on the outer lower edge of the head
     y_face, s = LIDS[lid]
     xe = xc + o * R_HEAD
     pl = bd.Plane(origin=(0, y_face + s * (R_HEAD_U0 - 0.1), 0), x_dir=(1, 0, 0), z_dir=(0, s, 0))
-    tri = bd.Polygon((xe + 0.01 * o, SLIDER_Z[0] - 0.01), (xe - o * CHAMFER, SLIDER_Z[0] - 0.01), (xe + 0.01 * o, SLIDER_Z[0] + CHAMFER), align=None)
-    head -= bd.extrude(pl.location * tri, amount=R_HEAD_U1 - R_HEAD_U0 + 0.2, dir=(0, s, 0))
-    sl = xu_box(lid, xc, -R_NECK, R_NECK, -3.0, R_HEAD_U0 + 0.01, *SLIDER_Z) + head
-    st = xu_box(lid, xc, -R_NECK, R_NECK, -3.0, STRIP_U, *STRIP_Z)
-    r = sl + st
-    tip = o * (PIN_TIP_IN - 0.4)      # holes 0.4 deeper than the engaged tip
-    r -= x_cyl(lid, xc, HOLE_D, tip, o * (R_HEAD + 1), PIN_U, PIN_Z)              # shelf-mode hole (slider)
-    r -= x_cyl(lid, xc, HOLE_D, tip, o * (R_HEAD + 1), PIN_U, PIN_Z - TRAVEL)     # suitcase-mode hole (strip)
+    for z_end, sgn in ((SLIDER_Z[0], 1), (SLIDER_Z[1], -1)):         # lead-in ramps at both ends
+        tri = bd.Polygon((xe + 0.01 * o, z_end - 0.01 * sgn), (xe - o * CHAMFER, z_end - 0.01 * sgn),
+                         (xe + 0.01 * o, z_end + sgn * CHAMFER), align=None)
+        head -= bd.extrude(pl.location * tri, amount=R_HEAD_U1 - R_HEAD_U0 + 0.2, dir=(0, s, 0))
+    r = xu_box(lid, xc, -R_NECK, R_NECK, -3.0, R_HEAD_U0 + 0.01, *SLIDER_Z) + head
+    r -= x_cyl(lid, xc, HOLE_D, o * (PIN_TIP_IN - 0.4), o * (R_HEAD + 1), PIN_U, PIN_Z)     # the one pin hole
     return bd.Pos(0, 0, dz) * r
 
 
 def stop_insert(lid, side):
+    """Fills the slot's lower end under the slider: the slider lands on it in shelf mode."""
     xc, o = SIDES[side]
-    cheeks = xu_box(lid, xc, -HEAD, -NECK, NECK_U, HEAD_U, *STOP_Z) + xu_box(lid, xc, NECK, HEAD, NECK_U, HEAD_U, *STOP_Z)
-    back = xu_box(lid, xc, -NECK, NECK, STRIP_U + 0.2, HEAD_U, *STOP_Z)
+    body = xu_box(lid, xc, -NECK, NECK, 0.0, NECK_U + 0.01, *STOP_Z) + xu_box(lid, xc, -HEAD, HEAD, NECK_U, HEAD_U, *STOP_Z)
     peg = xu_box(lid, xc, -1.9, 1.9, HEAD_U, 13.6, STOP_Z[0] + 2, STOP_Z[0] + 5.8)
-    return cheeks + back + peg
+    return body + peg
 
 
 def top_plug(lid, side):
@@ -96,32 +94,35 @@ def top_plug(lid, side):
         xu_box(lid, xc, -HEAD, HEAD, NECK_U, HEAD_U, SLOT_TOP, FRAME_Z1 - 8.5)
 
 
-def housing(lid, side):
+def housing(lid, side, which="lower"):
     xc, o = SIDES[side]
+    zp0 = PINS[which]
     x0 = o * MEMBER
-    h = xu_box(lid, xc, *sorted((x0, x0 + o * HOUSING["t"])), *HOUSING["u"], *HOUSING["z"])
-    h -= x_cyl(lid, xc, PIN_D + 0.3, x0 - o, x0 + o * (HOUSING["t"] + 1), PIN_U, PIN_Z)   # bore for the pin
-    for zp in (HOUSING["z"][0] + 4, HOUSING["z"][1] - 4):                                     # snap pegs
-        h += x_cyl(lid, xc, 3.0, x0, x0 - o * 1.8, 10.0, zp)
+    h = xu_box(lid, xc, *sorted((x0, x0 + o * HOUSING["t"])), *HOUSING["u"], zp0 - HOUSING["dz"], zp0 + HOUSING["dz"])
+    h -= x_cyl(lid, xc, PIN_D + 0.3, x0 - o, x0 + o * (HOUSING["t"] + 1), PIN_U, zp0)     # bore for the pin
+    for zp in (zp0 - HOUSING["dz"] + 4, zp0 + HOUSING["dz"] - 4):                       # snap pegs
+        h += x_cyl(lid, xc, 3.0, x0, x0 - o * 1.8, 3.0, zp)
     return h
 
 
-def plunger(lid, side, pulled=0.0):
+def plunger(lid, side, pulled=0.0, which="lower"):
     """Pin + knob; `pulled` = mm drawn out (0 = engaged, PIN_STROKE = clear of the runner)."""
     xc, o = SIDES[side]
+    zp = PINS[which]
     tip = o * PIN_TIP_IN
     x_out = o * (MEMBER + HOUSING["t"] + 1.5)
-    p = x_cyl(lid, xc, PIN_D, tip, x_out, PIN_U, PIN_Z)
-    p += x_cyl(lid, xc, KNOB_D, x_out, x_out + o * KNOB_T, PIN_U + 2.0, PIN_Z)
+    p = x_cyl(lid, xc, PIN_D, tip, x_out, PIN_U, zp)
+    p += x_cyl(lid, xc, KNOB_D, x_out, x_out + o * KNOB_T, PIN_U, zp)
     return bd.Pos(o * pulled, 0, 0) * p
 
 
 def frame_cuts(lid, side):
     xc, o = SIDES[side]
     c = slot(lid, xc)
-    c += x_cyl(lid, xc, HOLE_D, o * (MEMBER + 1), o * (NECK - 0.3), PIN_U, PIN_Z)                    # pin hole, into the slot
-    for zp in (HOUSING["z"][0] + 4, HOUSING["z"][1] - 4):
-        c += x_cyl(lid, xc, 3.2, o * (MEMBER + 0.1), o * (MEMBER - 2.0), 10.0, zp)                   # housing pegs
+    for zp0 in PINS.values():
+        c += x_cyl(lid, xc, HOLE_D, o * (MEMBER + 1), o * (HEAD - 0.5), PIN_U, zp0)                   # pin hole, into the chamber
+        for zp in (zp0 - HOUSING["dz"] + 4, zp0 + HOUSING["dz"] - 4):
+            c += x_cyl(lid, xc, 3.2, o * (MEMBER + 0.1), o * (MEMBER - 2.0), 3.0, zp)                 # housing pegs
     c += xu_box(lid, xc, -2.0, 2.0, HEAD_U - 0.1, 13.7, STOP_Z[0] + 1.9, STOP_Z[0] + 5.9)          # stop peg
     return c
 
