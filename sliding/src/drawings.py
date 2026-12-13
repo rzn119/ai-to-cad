@@ -7,12 +7,14 @@ import build123d as bd
 from cad.eng_drawing import Sheet
 from drawkit import render, write, LAST_NOTES
 import slide_lock as M
+import extra_body as E
 
 OUT = M.ROOT / "exports"
 S = M.load_model()
 rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
 body = [S[k] for k in range(len(S)) if k not in rm and k not in M.FRAME_IDX.values() and not any(k in v for v in lid_parts.values())]
+body += E.load()          # the bottom and the casters
 frames = {lid: M.new_frame(S[M.FRAME_IDX[lid]], lid) for lid in M.LIDS}
 GEN = ["POM 除注明外 / POM UNLESS NOTED", "其余尺寸见STEP / OTHER DIMS: SEE STEP"]
 
@@ -49,7 +51,7 @@ def s1(sc):
     b = sh.view(assembly(0.0), "right", at=(270, 175), hidden=False, label="置物架形态 SHELF MODE")
     y0 = M.LIDS["back"][0] + 20
     b.dim((7172.95, y0, -549.0), (7172.95, y0, 280.0), orientation="v", text="829")
-    a.dim((7172.95, y0, -220.0), (7172.95, y0, 280.0), orientation="v", text="500")
+    a.dim((7172.95, y0, -280.0), (7172.95, y0, 280.0), orientation="v", text="560")
     return sh, (a, b)
 sh, doc = first_fit(s1, [(0.2,), (0.1,)]); sheets.append(sh); docs.append(doc); names.append("SL-001_modes")
 

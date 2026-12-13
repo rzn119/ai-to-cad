@@ -26,6 +26,14 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
 
+## The suitcase bottom
+The sliding file holds the bottom as a surface body (not a solid) and has no casters. The bottom, the four
+swivel casters, the joining rod under the bottom and the two corner plates are taken from
+`3d_printing_combined_manufacture2.stp` and moved into place (`src/extra_body.py`; the two files' bottoms
+are the same part, 1507.8 mm apart in x and 327.7 mm in y). They are in the viewer, the assembly STEPs
+and sheet SL-001. In suitcase mode those two corner plates overlap the front lid's foot hinges by 15 mm³
+(both are parts of the uploaded models, not of the lock).
+
 ## Changes and open points
 - Travel is 329 mm (lid flush with body top 280 and rail end with body bottom −177); the file implied 333.
 - The lids' foot hinges reach 9–13 mm into the frame's bottom end in suitcase mode in the original model; the

@@ -2,6 +2,7 @@
 import json
 import build123d as bd
 import slide_lock as M
+import extra_body as E
 
 S = M.load_model()
 OUT = M.ROOT / "build" / "viewer"; OUT.mkdir(parents=True, exist_ok=True)
@@ -9,6 +10,7 @@ STEP = M.ROOT / "exports" / "STEP"; STEP.mkdir(parents=True, exist_ok=True)
 rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
 body = [S[k] for k in range(len(S)) if k not in rm and k not in M.FRAME_IDX.values() and not any(k in v for v in lid_parts.values())]
+body += E.load()          # the bottom and the casters, from 3d_printing_combined_manufacture2.stp
 glb = lambda shp, name: bd.export_gltf(shp, str(OUT / f"{name}.glb"), binary=True, linear_deflection=0.4, angular_deflection=0.35)
 glb(bd.Compound(body), "body")
 frames = {lid: M.new_frame(S[M.FRAME_IDX[lid]], lid) for lid in M.LIDS}
