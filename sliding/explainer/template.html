@@ -1,0 +1,104 @@
+<title>Slide Lock Diagrams</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700&display=swap">
+<style>
+/* Layout: a single reading column of figures, each with its own short explanation; drawings to scale. */
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --ink:#1c2630; --muted:#5d6975; --line:#d6dce2;
+  --accent:#c4561f; --warn:#b3261e;
+  --c-frame:#b9c6d3; --c-frame-ink:#5c7086; --c-runner:#f1b552; --c-runner-ink:#a8701a;
+  --c-fixed:#7fa8e3; --c-fixed-ink:#2f5fa8; --c-pin:#e0705c; --c-pin-ink:#9a2f20; --c-lid:#e3d6bf; --c-lid-ink:#9b8763;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12181e; --panel:#1a222a; --ink:#e3e8ed; --muted:#99a6b3; --line:#2d3944; --accent:#f08a52; --warn:#ff8a7a;
+  --c-frame:#3a4a5a; --c-frame-ink:#9fb4c8; --c-runner:#a8741f; --c-runner-ink:#f3c06a; --c-fixed:#2f5596; --c-fixed-ink:#9cc0f5;
+  --c-pin:#9c3a2b; --c-pin-ink:#ff9e8b; --c-lid:#4d4433; --c-lid-ink:#cdb98f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181e; --panel:#1a222a; --ink:#e3e8ed; --muted:#99a6b3; --line:#2d3944; --accent:#f08a52; --warn:#ff8a7a;
+  --c-frame:#3a4a5a; --c-frame-ink:#9fb4c8; --c-runner:#a8741f; --c-runner-ink:#f3c06a; --c-fixed:#2f5596; --c-fixed-ink:#9cc0f5;
+  --c-pin:#9c3a2b; --c-pin-ink:#ff9e8b; --c-lid:#4d4433; --c-lid-ink:#cdb98f; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:30px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(1.6rem,3.4vw,2.1rem)} h2{font-size:1.2rem}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede,.note{color:var(--muted)} .note{font-size:.88rem}
+section{display:grid;gap:12px}
+.figs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.frames{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start;min-width:0}
+figcaption{font-size:.9rem}
+svg{width:100%;height:auto;display:block;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c);border:1px solid var(--b)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* drawing classes */
+.frame{fill:var(--c-frame);stroke:var(--c-frame-ink);stroke-width:1}
+.frame.faint{fill:var(--c-frame);opacity:.45}
+.slotchamber{fill:none;stroke:var(--c-frame-ink);stroke-width:1;stroke-dasharray:4 3}
+.runner{fill:var(--c-runner);stroke:var(--c-runner-ink);stroke-width:1.2}
+.fixed{fill:var(--c-fixed);stroke:var(--c-fixed-ink);stroke-width:1.2}
+.pin{fill:var(--c-pin);stroke:var(--c-pin-ink);stroke-width:1.2}
+.lid{fill:var(--c-lid);stroke:var(--c-lid-ink);stroke-width:1}
+.lidlug{fill:var(--c-lid);stroke:var(--c-lid-ink);stroke-width:1.2}
+.hole{fill:var(--panel);stroke:var(--c-runner-ink);stroke-width:1;stroke-dasharray:2 2}
+.clash{fill:var(--warn);opacity:.55}
+.ghost{fill:none;stroke:var(--warn);stroke-width:1.4;stroke-dasharray:5 3}
+.edge{stroke:var(--ink);stroke-width:1.4}
+.lead{stroke:var(--muted);stroke-width:.8}
+.ref{stroke:var(--muted);stroke-width:.8;stroke-dasharray:3 3}
+.lbl{font:12px var(--body);fill:var(--ink)} .lbl.big{font-size:17px} .lbl.muted{fill:var(--muted)} .lbl.warn{fill:var(--warn);font-weight:600}
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:8px">
+  <span class="eyebrow">sliding lid lock · drawn to scale from the model</span>
+  <h1>How the slider, stop and pin work together</h1>
+  <p class="lede">The runner on each lid side is one plastic part: a short T-shaped slider at the top, then a narrow strip. These drawings show why it changes width, what the stop insert does, and how the ramp lets the pin click in by itself.</p>
+  <div class="legend">
+    <span style="--c:var(--c-frame);--b:var(--c-frame-ink)">body frame</span>
+    <span style="--c:var(--c-runner);--b:var(--c-runner-ink)">runner (on the lid)</span>
+    <span style="--c:var(--c-fixed);--b:var(--c-fixed-ink)">stop insert, pin housing</span>
+    <span style="--c:var(--c-pin);--b:var(--c-pin-ink)">pin</span>
+    <span style="--c:var(--c-lid);--b:var(--c-lid-ink)">lid rail</span>
+  </div>
+</header>
+
+<section>
+  <h2>1 · Cut across the slot</h2>
+  <p class="note">Looking down the slot, lid on top and body below. The slot has a 9.3 mm mouth and a 13.3 mm chamber behind it.</p>
+  <div class="figs">
+    <figure><figcaption><b>At the slider.</b> The T-head sits in the chamber, so the lid can only slide up and down. The pin comes through the frame's side wall into hole A.</figcaption>{{SEC_A}}</figure>
+    <figure><figcaption><b>At the stop insert.</b> Two cheeks fill the chamber either side of a gap exactly as wide as the neck. The narrow strip slides through the gap.</figcaption>{{SEC_B}}</figure>
+    <figure><figcaption><b>If the runner were T-shaped here.</b> The head would hit the cheeks (red), so it couldn't pass, and the stop would have to go.</figcaption>{{SEC_C}}</figure>
+  </div>
+</section>
+
+<section>
+  <h2>2 · The bottom of the slot in shelf mode</h2>
+  <div class="figs">
+    <figure><figcaption><b>Side view, shelf mode.</b> The wide head lands on the cheeks: that is the end of travel, and it lines hole A up with the pin. The narrow strip carries on down between the cheeks and out of the frame.</figcaption>{{ELEV}}</figure>
+    <figure><figcaption><b>Why the strip is narrow</b></figcaption>
+      <p class="note">The stop insert has to catch the lid at the bottom of its travel, or the lid could slide right out if you're still holding the knob. It catches the slider because the head is wider than the gap. Everything below the slider has to pass through that gap, so the strip is only as wide as the neck.</p>
+      <p class="note">In shelf mode almost all of the strip hangs below the frame. Only the slider is holding the lid to the body, so making the strip T-shaped too would add little there. It would help in suitcase mode, holding the lid flat against the body along its whole length.</p>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>3 · The ramp, going from suitcase to shelf</h2>
+  <p class="note">The pin stays fixed in the frame; the runner slides down past it. Each frame shows the same spot as the lid comes down. The dashed line is where the pin's tip sits when locked.</p>
+  <div class="frames">{{FRAMES}}</div>
+  <p class="note">Going the other way, from shelf to suitcase, you pull the pin fully out first. As the slider moves up, the pin steps inward from the wide head onto the narrower strip, which can't catch, and at the top it clicks into hole B.</p>
+</section>
+
+<section>
+  <h2>4 · Two ways to get a full-length T</h2>
+  <div class="figs">
+    <figure><figcaption><b>Option 1: a narrow waist.</b> The runner is T-shaped along its whole length except a short narrow section that passes the stop in shelf mode.</figcaption>{{OPT1}}</figure>
+    <figure><figcaption><b>Option 2: stop outside the slot.</b> The runner is T-shaped all the way. The end stop becomes a catch on the frame's outer side face that a lug on the lid rail lands on.</figcaption>{{OPT2}}</figure>
+  </div>
+</section>
+</div>
