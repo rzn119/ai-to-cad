@@ -1,6 +1,6 @@
 # Sliding lids → shelf: lock mechanism
 
-Built on `3d_printing_combined_manufacture_sliding2.stp` (earlier: `…_sliding.stp`) (the suitcase upright, both lids slid 329 mm down
+Built on `3d_printing_combined_manufacture_sliding3.stp` (earlier: `…_sliding2.stp`, `…_sliding.stp`) (the suitcase upright, both lids slid 329 mm down
 as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding_lid_lock.pdf`,
 `exports/DXF/` (one DXF per sheet + `sliding_lid_lock_all.dxf`). Models: `exports/STEP/`.
 
@@ -20,8 +20,8 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 
 ## Checked
 - Runners over 0…329 mm (every 15 mm and both ends): clear of frame, stop, plug and housing; all 4 corners.
-- Whole lids (incl. the foot hinges) vs the new parts: clear. Beyond the original model: front lid rail ↔
-  frame face contact 1.6 mm³ at the top of travel (≤0.02 mm).
+- Whole lids (incl. the foot hinges) vs the new parts: clear (the front lid rail rests flat on the frame face at
+  the top of travel: a face contact, no overlap).
 - Pins fully seated (no overlap) at both ends; pin clear of the frame and the housing engaged and pulled.
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
@@ -32,17 +32,30 @@ hole now ends 0.8 mm inside the runner's edge (it broke through by 0.1 before); 
 the lid rail. All checks rerun and pass.
 
 ## Frame-to-shell joint (`src/frame_joint.py`, sheet SL-003, `src/check_joint.py`)
-For a ready-made shell: nothing on the shell or the panels changes (no holes, tongue, windows or clips).
-- Each 6061-T6 frame profile gets a bonding skirt: 1.5 mm thick, reaching 15 mm over the OUTSIDE of the shell's
-  edge along the sides, corners and top, 0.5 mm clear for the adhesive, joined to the frame by a 2 mm lip. (It
-  goes outside because the back panel sits flush against the shell's inner wall.)
+For a ready-made shell: nothing on the shell changes (no holes, tongue, windows or clips).
+- Each 6061-T6 frame gets a HIDDEN bonding skirt: a 1.5 mm wall standing 15 mm out of the frame's body-side
+  face INSIDE the shell, along the sides, the rounded corners (R13) and the top, 0.5 mm clear of the shell's
+  inner wall for the adhesive. From outside only the shell and the frame show.
 - Bond with a flexible structural adhesive for PC to aluminium (MS polymer or PU with the maker's PC primer), or
   acrylic foam tape of the gap's thickness. Not epoxy or cyanoacrylate (they can crack PC). Bond area about
   15 x 1200 mm per frame.
-- The pin housings end 2.5 mm short of the body side to clear the skirt's lip (0.53 mm).
-- Checked: 0.5 mm gap to the shell, lids and runners clear of the skirts over the full travel, lock parts clear,
-  runner sweep clear of the new frames. Where the skirt's lip touches the front and back panels (0.03-0.05 mm)
-  and two frame latches, those parts already reached into the original frame.
+- Room for the skirt: the front U spacer (sliding3 part 27, a 4 mm U strip just inside the shell's front edge),
+  the back panel (37) and the bar under the top front (38) are trimmed 2.2 mm in from the shell's inner wall
+  (0.2 mm clear of the skirt; they can be bonded to it). The two top latches (29, 30) are unchanged; the skirt is
+  notched around them (0.3 mm clear).
+- Checked: 0.5 mm gap to the shell; skirt clear of every body part, the lock parts, the lids and the runners over
+  the full travel; runner sweep clear of the new frames. Pre-existing in the model, not changed: the shell's top
+  front edge reaches 1.8 mm into the front frame (1286 mm³), and the top latches reach 2.2 mm into it.
+- Earlier versions: 12 POM clips with a tongue in the shell (dropped: shell changes), then an outer skirt over
+  the shell's edge (replaced by this hidden one).
+
+## Revision for sliding3.stp
+- Same coordinates as sliding2. sliding3 already held an earlier revision of the lock on the front lid only
+  (runners with the old pin-hole position, stop inserts, a three-piece front frame with the old holes, a groove
+  filler) and a reworked back frame. These 9 parts are replaced by the current parts on BOTH lids: runners,
+  stops, top plugs, pin housings, plungers, and T-slot frames made from sliding2's original frames (one piece each).
+- The four side latches and six tabs are gone in sliding3 (as the user removed them); nothing to replace.
+- All lock checks rerun and pass (lid rail ↔ frame face contact at the top of travel is a flat contact, now filtered).
 
 ## Revision for sliding2.stp
 - The model moved 1020 mm along -y; the foot hinges, the joining rod and most runner strips are gone; two

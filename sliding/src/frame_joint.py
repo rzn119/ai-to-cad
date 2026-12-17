@@ -1,72 +1,62 @@
-"""Joint between each aluminium body frame (6061-T6 extrusion) and a ready-made polycarbonate suitcase shell,
-front and back, with NO change to the shell (no holes, no tongue, no windows) and no change to the panels.
+"""Joint between each aluminium body frame (6061-T6) and a ready-made polycarbonate suitcase shell, front and back,
+with NO change to the shell (no holes, no tongue, no windows), built on sliding3.stp.
 
-The frame profile gets a bonding skirt: a 1.5 mm wall that reaches SKIRT_L = 15 mm over the OUTSIDE of the shell's
-edge (sides, corners and top), 0.5 mm clear of the shell for the adhesive, joined to the frame by a 2 mm lip.
+The frame gets a HIDDEN bonding skirt: a 1.5 mm wall standing SKIRT_L = 15 mm out of the frame's body-side face,
+INSIDE the shell, 0.5 mm clear of the shell's inner wall for the adhesive, along both sides, the rounded corners
+and the top (the shell's U; its bottom is open). From outside only the shell and the frame show.
 Bond with a flexible structural adhesive for PC to aluminium (MS polymer or PU, with the PC primer its maker
 names; not epoxy or cyanoacrylate, which can crack PC), or with acrylic foam tape (VHB type) of the gap's thickness.
-The bond area is about 15 mm x 1200 mm of edge per frame.
-The skirt goes outside because the back panel sits flush against the shell's inner wall.
+
+Room for the skirt inside the shell (the shell itself is not touched):
+  - the front U spacer (a 4 mm U strip of the frame's outline just inside the shell's front edge), the back panel
+    and the bar under the top front (sliding3 parts 27, 37, 38) sat against (or through) the shell's inner wall;
+    their edges are trimmed to 0.2 mm inside the skirt, i.e. 2.2 mm inside the shell's inner wall. They can be bonded to the skirt's inner face.
+  - the two top latches (parts 29, 30) are left as they are; the skirt has a notch around each (0.3 clear).
 """
 import build123d as bd
 import slide_lock as M
 
-SHELL = 6
+SHELL = 28                            # sliding3.stp index of the shell
 BODY_FACE = {"front": (-1140.43, +1), "back": (-955.76, -1)}     # frame body-side face y, direction into the body
-SHELL_END = {"front": -1140.46, "back": -955.76}
-GAP, SKIRT_T, SKIRT_L, LIP = 0.5, 1.5, 15.0, 2.0
-SHELL_IN = (7168.39, 7480.89)        # the shell's inner faces (x) and its open bottom
-SHELL_BOTTOM = -177.24
+GAP, SKIRT_T, SKIRT_L, CLEAR, NOTCH = 0.5, 1.5, 15.0, 0.2, 0.3
+SHELL_IN = (7168.39, 7480.89)        # the shell's inner side faces (x); constant along y
+INNER_TOP, INNER_R = 275.54, 13.08   # its inner top face and inner corner radius
+SHELL_BOTTOM = -177.24               # its open bottom
+TRIMMED = {27: "front U spacer", 37: "back panel", 38: "bar under the top front"}
+NOTCHED = {29: "top latch", 30: "top latch"}
 
 
-def _section(shell):
-    """The shell wall's U cross-section just inside the front edge, in the plane y = 0 offset."""
-    y0, s = SHELL_END["front"], BODY_FACE["front"][1]
-    yc = y0 + s * 0.3
-    cut = shell & bd.Pos(7100, yc, -300) * bd.Box(500, 0.02, 700, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN))
-    f = max((f for f in cut.faces() if abs(abs(f.normal_at().Y) - 1) < 1e-3), key=lambda f: f.area)
-    return bd.Pos(0, -f.center().Y, 0) * f
+def inner(d, ya, yb, z0=SHELL_BOTTOM - 60):
+    """The shell's inner outline inset by d (rounded top corners), as a prism from ya to yb."""
+    x0, x1 = SHELL_IN[0] + d, SHELL_IN[1] - d
+    p = bd.Pos(x0, ya, z0) * bd.Box(x1 - x0, yb - ya, INNER_TOP - d - z0, align=(bd.Align.MIN,) * 3)
+    return bd.fillet(p.edges().filter_by(bd.Axis.Y).group_by(bd.Axis.Z)[-1], INNER_R - d)
 
 
-def _grow(face, d):
-    return bd.Face(face.outer_wire().offset_2d(d, kind=bd.Kind.ARC))
-
-
-INNER_TOP, INNER_R = 280.0 - 4.46, 17.54 - 4.46      # the shell's inner top face and inner corner radius at its edges
-
-
-def _outside_only(face):
-    """Keep what lies outside the shell: drop the hollow inside the U (a rounded rectangle matching the shell's
-    inner faces) and everything below its open bottom."""
-    z0 = SHELL_BOTTOM - 60
-    hollow = bd.Pos(SHELL_IN[0], -1, z0) * bd.Box(SHELL_IN[1] - SHELL_IN[0], 3, INNER_TOP - z0, align=(bd.Align.MIN,) * 3)
-    top_edges = hollow.edges().filter_by(bd.Axis.Y).group_by(bd.Axis.Z)[-1]
-    hollow = bd.fillet(top_edges, INNER_R)
-    below = bd.Pos(7000, -1, SHELL_BOTTOM - 100) * bd.Box(700, 3, 100, align=(bd.Align.MIN,) * 3)
-    slab = bd.extrude(face, amount=0.5, dir=(0, 1, 0))
-    return slab - hollow - below
-
-
-def skirt(shell, lid):
-    """The bonding skirt with its lip, ready to be added to the frame."""
-    sec = _section(shell)
-    outer, inner = _grow(sec, GAP + SKIRT_T), _grow(sec, GAP)
+def skirt(lid, S=None):
     y0, s = BODY_FACE[lid]
-    # the skirt: the band between inner and outer, outside the shell only, from the frame's face 15 mm into the body
-    band = _outside_only(outer) - _outside_only(inner)
-    band_face = max((f for f in band.faces() if abs(f.normal_at().Y + 1) < 1e-3), key=lambda f: f.area)
-    sk = bd.extrude(bd.Pos(0, y0 - band_face.center().Y, 0) * band_face, amount=SKIRT_L, dir=(0, s, 0))
-    # the lip: everything inside `outer` (outside the hollow) over the frame's last LIP mm, joining the skirt to the frame
-    lip_slab = _outside_only(outer)
-    lip_face = max((f for f in lip_slab.faces() if abs(f.normal_at().Y + 1) < 1e-3), key=lambda f: f.area)
-    lip = bd.extrude(bd.Pos(0, y0 - lip_face.center().Y, 0) * lip_face, amount=LIP, dir=(0, -s, 0))
-    return sk + lip
+    ya, yb = sorted((y0 - s * 0.5, y0 + s * SKIRT_L))      # starts 0.5 inside the frame, to fuse with it
+    band = inner(GAP, ya, yb, SHELL_BOTTOM) - inner(GAP + SKIRT_T, ya - 1, yb + 1, SHELL_BOTTOM - 1)
+    if S is not None:
+        for k in NOTCHED:
+            b = S[k].bounding_box()
+            if b.min.Y < yb and b.max.Y > ya:
+                band -= bd.Pos(b.min.X - NOTCH, b.min.Y - NOTCH, b.min.Z - NOTCH) * \
+                    bd.Box(b.size.X + 2 * NOTCH, b.size.Y + 2 * NOTCH, b.size.Z + 2 * NOTCH + 5, align=(bd.Align.MIN,) * 3)
+    return band
+
+
+def trimmed(S):
+    """The panels and the bar, trimmed to CLEAR inside the skirt."""
+    keep = inner(GAP + SKIRT_T + CLEAR, -1300, -800, SHELL_BOTTOM - 100)
+    return {k: S[k] & keep for k in TRIMMED}
 
 
 def build(S):
-    """Returns the frames with their skirts. The shell and the panels are not changed."""
-    frames = {lid: M.new_frame(S[M.FRAME_IDX[lid]], lid) + skirt(S[SHELL], lid) for lid in M.LIDS}
-    return {"frames": frames, "replaced": set(M.FRAME_IDX.values()) | {15, 16, 17, 18, 19, 20}}   # + the six tabs
+    """The new frames with their skirts, the trimmed panels and the sliding3 parts they replace."""
+    frames = {lid: M.new_frame(M.orig_frame(lid), lid) + skirt(lid, S) for lid in M.LIDS}
+    tr = trimmed(S)
+    return {"frames": frames, "trimmed": tr, "replaced": set(M.REPLACED3) | set(tr)}
 
 
 if __name__ == "__main__":
@@ -74,4 +64,6 @@ if __name__ == "__main__":
     P = build(S)
     for lid, f in P["frames"].items():
         b = f.bounding_box()
-        print(lid, "valid", f.is_valid, "x", round(b.min.X, 2), round(b.max.X, 2), "y", round(b.min.Y, 2), round(b.max.Y, 2))
+        print(lid, "valid", f.is_valid, len(f.solids()), "x", round(b.min.X, 2), round(b.max.X, 2), "y", round(b.min.Y, 2), round(b.max.Y, 2))
+    for k, t in P["trimmed"].items():
+        print(k, TRIMMED[k], round(S[k].volume), "->", round(t.volume))

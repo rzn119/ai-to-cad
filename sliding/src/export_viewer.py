@@ -12,6 +12,7 @@ rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
 JP = J.build(S)            # frame-to-shell joint: the frames get bonding skirts; shell and panels unchanged
 body = [S[k] for k in range(len(S)) if k not in rm and k not in JP["replaced"] and not any(k in v for v in lid_parts.values())]
+body += list(JP["trimmed"].values())   # the panels trimmed clear of the skirt
 body += E.load()          # the bottom and the casters, from 3d_printing_combined_manufacture2.stp
 glb = lambda shp, name: bd.export_gltf(shp, str(OUT / f"{name}.glb"), binary=True, linear_deflection=0.4, angular_deflection=0.35)
 glb(bd.Compound(body), "body")

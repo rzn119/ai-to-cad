@@ -16,6 +16,7 @@ rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
 JP = J.build(S)
 body = [S[k] for k in range(len(S)) if k not in rm and k not in JP["replaced"] and not any(k in v for v in lid_parts.values())]
+body += list(JP["trimmed"].values())   # the panels trimmed clear of the skirt
 body += E.load()          # the bottom and the casters
 frames = JP["frames"]
 GEN = ["POM 除注明外 / POM UNLESS NOTED", "其余尺寸见STEP / OTHER DIMS: SEE STEP"]
@@ -121,25 +122,29 @@ def s4(sc):
     return sh, vs
 sh, doc = first_fit(s4, [(2,), (1.5,)]); sheets.append(sh); docs.append(doc); names.append("SL-102_small_parts")
 
-# 5. frame-to-shell joint: section through the skirt (front frame, left side) at z = 30, and at the top
+# 5. frame-to-shell joint: section through the hidden skirt (front frame, left side) at z = 30
 def s5(sc):
     lid5, sd5 = "front", "L"
     xo = 7164.04
-    def cut(x0, z0, dx, dz, axis_z=True):
+    xs = J.SHELL_IN[0] + J.GAP                 # skirt's outer face (towards the shell)
+    def cut(x0, z0, dx, dz):
         win = bd.Pos(x0, -1160, z0) * bd.Box(dx, 45, dz, align=(bd.Align.MIN,) * 3)
-        parts = [frames[lid5] & win, S[J.SHELL] & win] + [M.runner(lid5, sd5) & win]
+        parts = [frames[lid5] & win, S[J.SHELL] & win, M.runner(lid5, sd5) & win] + [t & win for t in JP["trimmed"].values()]
         return bd.Compound([p for p in parts if p is not None and p.solids()])
-    sh = Sheet("A3", scale=sc, title="框体粘接 FRAME BOND", part_number="SL-003", material="6061-T6 / PC", revision="B",
+    sh = Sheet("A3", scale=sc, title="框体粘接 FRAME BOND", part_number="SL-003", material="6061-T6 / PC", revision="C",
                notes=["箱体不作任何改动 (成品箱体) / SHELL UNCHANGED (READY-MADE)",
-                      f"框外裙边{J.SKIRT_T:g}厚, 搭接{J.SKIRT_L:g}, 胶缝{J.GAP:g} / SKIRT {J.SKIRT_T:g} THICK, {J.SKIRT_L:g} OVERLAP, {J.GAP:g} GAP",
+                      f"内藏裙边{J.SKIRT_T:g}厚, 插入箱内{J.SKIRT_L:g}, 胶缝{J.GAP:g} / HIDDEN INNER SKIRT {J.SKIRT_T:g} THICK, {J.SKIRT_L:g} INTO SHELL, {J.GAP:g} GAP",
                       "弹性结构胶 (MS或PU, 配PC底涂) 或VHB泡棉胶带 / MS OR PU ADHESIVE WITH PC PRIMER, OR VHB TAPE",
                       "勿用环氧/502 (会使PC开裂) / NO EPOXY OR CA (CRACKS PC)",
-                      "两侧, 圆角及顶部同此截面 / SAME SECTION ALONG SIDES, CORNERS, TOP"] + GEN)
+                      "两侧, 圆角及顶部同此截面 / SAME SECTION ALONG SIDES, CORNERS, TOP",
+                      f"内板边缘离裙边{J.CLEAR:g} / INNER PANELS TRIMMED {J.CLEAR:g} CLEAR OF SKIRT",
+                      f"顶部锁扣处裙边开口 / SKIRT NOTCHED AT THE 2 TOP LATCHES ({J.NOTCH:g} CLEAR)"] + GEN)
     a = sh.view(cut(xo - 4, 29.9, 30, 0.2), "top", at=(180, 175), label=f"截面 C-C (z=30)  {sc:g}:1", hidden=False)
     y0 = J.BODY_FACE[lid5][0]
-    a.dim((xo - J.GAP - J.SKIRT_T - 0.11, y0, 30), (xo - J.GAP - J.SKIRT_T - 0.11, y0 + J.SKIRT_L, 30), orientation="v", offset=-6, text=f"{J.SKIRT_L:g}")
-    a.note("裙边 SKIRT", (xo - J.GAP - J.SKIRT_T / 2 - 0.11, y0 + J.SKIRT_L * 0.6, 30), offset=(-22, 10))
-    a.note("箱体 SHELL (不改 UNCHANGED)", (xo + 2.0, y0 + J.SKIRT_L + 6, 30), offset=(14, 8))
+    a.dim((xs + J.SKIRT_T, y0, 30), (xs + J.SKIRT_T, y0 + J.SKIRT_L, 30), orientation="v", offset=8, text=f"{J.SKIRT_L:g}")
+    a.dim((J.SHELL_IN[0], y0 + 12, 30), (xs, y0 + 12, 30), orientation="h", offset=-4, text=f"{J.GAP:g}")
+    a.note("内藏裙边 HIDDEN SKIRT", (xs + J.SKIRT_T / 2, y0 + J.SKIRT_L * 0.8, 30), offset=(20, 14))
+    a.note("箱体 SHELL (不改 UNCHANGED)", (xo + 2.0, y0 + J.SKIRT_L + 6, 30), offset=(-30, 10))
     return sh, (a,)
 sh, doc = first_fit(s5, [(4,), (3,), (2,)]); sheets.append(sh); docs.append(doc); names.append("SL-003_frame_joint")
 

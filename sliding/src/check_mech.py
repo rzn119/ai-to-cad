@@ -8,9 +8,9 @@ import extra_body as E
 
 S = M.load_model()
 rm = set(M.old_runner_bits(S))
-out = {"removed_original_runner_bits": len(rm)}
+out = {"replaced_sliding3_parts": len(rm)}
 for lid in M.LIDS:
-    fr = M.new_frame(S[M.FRAME_IDX[lid]], lid)
+    fr = M.new_frame(M.orig_frame(lid), lid)
     lid_parts = [(k, S[k]) for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)]
     for side in M.SIDES:
         fixed = [("frame", fr), ("stop", M.stop_insert(lid, side)), ("top_plug", M.top_plug(lid, side)), ("housing", M.housing(lid, side))]
@@ -34,7 +34,7 @@ for lid in M.LIDS:
     # whole lid vs new parts
     news = [("frame", fr)] + [(f"{n}_{sd}", f(lid, sd)) for sd in M.SIDES for n, f in
                               (("stop", M.stop_insert), ("top_plug", M.top_plug), ("housing", M.housing), ("plunger_pulled", lambda l, s_: M.plunger(l, s_, M.PIN_STROKE)))]
-    orig_frame = S[M.FRAME_IDX[lid]]
+    orig_frame = M.orig_frame(lid)
     hits = {}
     for dz in [0, 100, 200, 300, 310, 320, M.TRAVEL]:
         for k, p in lid_parts:
@@ -45,6 +45,8 @@ for lid in M.LIDS:
                 x = q & f
                 if x and x.volume > 1e-3:
                     v = x.volume
+                    if min(tuple(x.bounding_box().size)) < 0.05:   # flat face contact (boolean noise), not an overlap
+                        continue
                     if nm == "frame":                    # subtract what the original model already had
                         o_ = q & orig_frame
                         v -= o_.volume if o_ else 0

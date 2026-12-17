@@ -1,5 +1,8 @@
 """Sliding-lid lock for the suitcase -> shelf conversion, built on
-3d_printing_combined_manufacture_sliding2.stp (mm, the file's coordinates; z up).
+3d_printing_combined_manufacture_sliding3.stp (mm, the file's coordinates; z up; same coordinates as sliding2.stp).
+sliding3 holds an earlier revision of these parts on the front lid only (runners, stops, a three-piece front frame,
+a groove filler) and a reworked back frame; they are replaced by the current parts below, on both lids. The new
+frames are made from the original frames of sliding2.stp.
 
 The model shows SHELF MODE: both lids slid TRAVEL down out of the body; they stand on the floor and hold
 the body up. SUITCASE MODE: the lids TRAVEL higher, flush with the body's top and bottom.
@@ -28,7 +31,8 @@ FRAME_Z0, FRAME_Z1 = -182.4, 280.0
 SIDES = {"L": (7172.95, -1), "R": (7476.55, +1)}     # slot centre line, outer side (-x on the left, +x on the right)
 DY = -1020.0                         # sliding2.stp sits 1020 mm further along -y than sliding.stp
 LIDS = {"back": (78.3 + DY, -1), "front": (-134.465 + DY, +1)}  # contact face y (just clear of the lid rails), +u in y
-FRAME_IDX = {"back": 28, "front": 25}
+FRAME_IDX = {"back": 28, "front": 25}  # the original frames, in sliding2.stp (build/solids2.brep)
+REPLACED3 = {8, 9, 20, 21, 22, 23, 24, 25, 26}   # sliding3.stp: the earlier lock parts and both frames
 MEMBER = 8.95                        # half width of the frame side member
 
 NECK, NECK_U = 4.65, 3.5             # T-slot mouth: half width, depth
@@ -42,7 +46,7 @@ STOP_Z = (-168.0, SLIDER_Z[0])                  # stop insert
 PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 2.9, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end; hole 0.8 from the runner's inner edge, pin 0.4 clear of the lid rail
 PIN_TIP_IN = 2.0                     # engaged tip: 2.0 mm from the slot centre line
 PIN_STROKE = 4.85                    # pulled: tip 0.4 clear of the slider's side
-HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 11.5), t=4.0)   # ends 2.5 short of the body side: clear of the frame skirt's lip
+HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 11.5), t=4.0)   # ends 2.5 short of the frame's body-side face
 KNOB_D, KNOB_T = 11.0, 6.0
 CHAMFER = 2.5                        # 45 deg lead-in on the slider's lower outer edge (pushes the pin out)
 
@@ -136,19 +140,23 @@ def new_frame(frame, lid):
 
 
 def load_model():
-    return bd.import_brep(str(ROOT / "build" / "solids2.brep")).solids()
+    return bd.import_brep(str(ROOT / "build" / "solids3.brep")).solids()
+
+
+_ORIG = {}
+
+
+def orig_frame(lid):
+    """The lid's body frame as it was before the lock (sliding2.stp)."""
+    if not _ORIG:
+        S2 = bd.import_brep(str(ROOT / "build" / "solids2.brep")).solids()
+        _ORIG.update({l: S2[k] for l, k in FRAME_IDX.items()})
+    return _ORIG[lid]
 
 
 def old_runner_bits(S):
-    """The rectangular runner strips and blocks of the original design (removed)."""
-    out = []
-    for k, s in enumerate(S):
-        b = s.bounding_box()
-        if abs(b.size.X - 8.9) < 0.15 and b.size.Y <= 7.05 and \
-                any(abs((b.min.X + b.max.X) / 2 - xc) < 0.6 for xc, _ in SIDES.values()) and \
-                (71.2 + DY <= b.min.Y <= 78.4 + DY or -134.6 + DY <= b.max.Y <= -127.4 + DY):
-            out.append(k)
-    return out
+    """Parts of sliding3.stp replaced by the current lock parts and frames."""
+    return sorted(REPLACED3)
 
 
 def is_lid(s, lid):
@@ -165,7 +173,7 @@ def slide_lock_detail():
     xc, _ = SIDES[side]
     S = load_model()
     win = bd.Pos(xc - 25, 40 + DY, -200) * bd.Box(50, 70, 120, align=(bd.Align.MIN,) * 3)
-    fr = new_frame(S[FRAME_IDX[lid]], lid) & win
+    fr = new_frame(orig_frame(lid), lid) & win
     kids = []
     for nm, shp, col in (("frame", fr, "#9fb3c8"), ("runner", runner(lid, side) & win, "#e8a33d"),
                          ("stop", stop_insert(lid, side), "#3d7be8"), ("housing", housing(lid, side), "#2e9e6a"),

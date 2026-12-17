@@ -8,21 +8,24 @@ import extra_body as E
 
 S = M.load_model()
 P = J.build(S)
-out = {"shell_changed": False, "panels_changed": False}
+out = {"shell_changed": False, "trimmed_parts": {J.TRIMMED[k]: [round(S[k].volume), round(v.volume)] for k, v in P["trimmed"].items()}}
 vol = lambda x: round(x.volume, 2) if x and x.solids() else 0.0
 rm = set(M.old_runner_bits(S))
 extra = [x for x in E.load() if x.solids()]
 for lid in M.LIDS:
     fr = P["frames"][lid]
-    sk = J.skirt(S[J.SHELL], lid)
+    sk = J.skirt(lid, S)
     y0, s = J.BODY_FACE[lid]
     body_side = bd.Pos(7100, min(y0 + s * 0.1, y0 + s * 20), -300) * bd.Box(500, 19.9, 700, align=(bd.Align.MIN,) * 3)
     out[f"skirt_{lid}"] = {"adhesive_gap_to_shell_mm": round((sk & body_side).distance_to(S[J.SHELL]), 3),
                            "frame_vs_shell_overlap_now_mm3": vol(fr & S[J.SHELL]),
-                           "frame_vs_shell_overlap_in_original_model_mm3": vol(S[M.FRAME_IDX[lid]] & S[J.SHELL])}
+                           "frame_vs_shell_overlap_in_original_model_mm3": vol(M.orig_frame(lid) & S[J.SHELL])}
     # the skirt against every other body part (panels, casters, base...) and the lock parts
     others = [S[k] for k in range(len(S)) if k not in P["replaced"] | {J.SHELL} | rm and not M.is_lid(S[k], lid)] + extra
+    others += list(P["trimmed"].values())
     hits = [vol(sk & o) for o in others if vol(sk & o) > 1e-3]
+    out[f"skirt_to_trimmed_parts_gap_{lid}"] = [round(sk.distance_to(t), 2) for t in P["trimmed"].values()]
+    out[f"skirt_to_top_latches_gap_{lid}"] = [round(sk.distance_to(S[k]), 2) for k in J.NOTCHED]
     lock = [f(lid, sd) for sd in M.SIDES for f in (M.stop_insert, M.top_plug, M.housing)] + \
            [M.plunger(lid, sd, p) for sd in M.SIDES for p in (0.0, M.PIN_STROKE)]
     out[f"skirt_vs_body_parts_{lid}"] = hits or "clear"
