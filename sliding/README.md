@@ -26,6 +26,11 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
 
+## Pin hole moved
+The pin and its holes moved 0.9 mm toward the lid (centre 2.9 mm from the contact face, was 3.8): the 5.4 mm
+hole now ends 0.8 mm inside the runner's edge (it broke through by 0.1 before); the pin stays 0.4 mm clear of
+the lid rail. All checks rerun and pass.
+
 ## Frame-to-shell joint (`src/frame_joint.py`, sheet SL-003, `src/check_joint.py`)
 Front and back frames (6061-T6 extrusion) to the PC shell, no metal fasteners:
 - Tongue and groove: 1.5 mm tongue on the shell edge (its 4.46 wall less 1.35 each side) in a 1.75 mm groove in the

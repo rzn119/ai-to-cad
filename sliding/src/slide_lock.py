@@ -39,7 +39,7 @@ STRIP_Z = (-474.0, -160.0)           # ends 2.6 mm above the front lid's new blo
 STRIP_U = 6.4
 SLOT_TOP = SLIDER_Z[1] + TRAVEL + 0.3          # 224.3: slider stops 0.3 under the top plug
 STOP_Z = (-168.0, SLIDER_Z[0])                  # stop insert
-PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 3.8, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end
+PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 2.9, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end; hole 0.8 from the runner's inner edge, pin 0.4 clear of the lid rail
 PIN_TIP_IN = 2.0                     # engaged tip: 2.0 mm from the slot centre line
 PIN_STROKE = 4.85                    # pulled: tip 0.4 clear of the slider's side
 HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 13.5), t=4.0)
