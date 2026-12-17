@@ -34,8 +34,9 @@ lid, sd = "back", "L"
 for nm, shp in (("runner", M.runner(lid, sd)), ("stop_insert", M.stop_insert(lid, sd)), ("top_plug", M.top_plug(lid, sd)),
                 ("pin_housing", M.housing(lid, sd)), ("pin_plunger", M.plunger(lid, sd))):
     bd.export_step(shp, str(STEP / f"{nm}.step"))
-for l2, f in frames.items():
-    bd.export_step(f, str(STEP / f"body_frame_{l2}_T_slot.step"))
+for l2, m in JP["members"].items():
+    for n, s in m.items():
+        bd.export_step(s, str(STEP / f"body_frame_{l2}_{n}.step"))
 for mode, dz in (("shelf_mode", 0.0), ("suitcase_mode", M.TRAVEL)):
     kids = body + list(frames.values()) + fixed
     for l2 in M.LIDS:

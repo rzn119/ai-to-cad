@@ -7,6 +7,11 @@ and the top (the shell's U; its bottom is open). From outside only the shell and
 Bond with a flexible structural adhesive for PC to aluminium (MS polymer or PU, with the PC primer its maker
 names; not epoxy or cyanoacrylate, which can crack PC), or with acrylic foam tape (VHB type) of the gap's thickness.
 
+Each frame is three members, split at z = SLOT_TOP (224.3) as in sliding3's front frame: a top member across the
+full width and two side members. Assembly: slide each runner (with its lid) into its side member's T-slot from the
+top, then fit the top member (its top plug closes the slot). The side walls of the slot (2.3 mm) leave no room for
+screws at the butt joint: each member is held by its own skirt bond to the shell, and the butt faces are bonded.
+
 Room for the skirt inside the shell (the shell itself is not touched):
   - the front U spacer (a 4 mm U strip of the frame's outline just inside the shell's front edge), the back panel
     and the bar under the top front (sliding3 parts 27, 37, 38) sat against (or through) the shell's inner wall;
@@ -52,11 +57,26 @@ def trimmed(S):
     return {k: S[k] & keep for k in TRIMMED}
 
 
+SPLIT_Z = M.SLOT_TOP                  # members meet here: the T-slot ends, the top plug starts
+
+
+def members(frame):
+    """Split a frame into its top member (full width, z >= SPLIT_Z) and two side members.
+    With the top member off, a runner slides into its side member's slot from the top."""
+    top = frame & bd.Pos(7000, -1300, SPLIT_Z) * bd.Box(700, 500, 200, align=(bd.Align.MIN,) * 3)
+    low = frame & bd.Pos(7000, -1300, SPLIT_Z - 1000) * bd.Box(700, 500, 1000, align=(bd.Align.MIN,) * 3)
+    sides = sorted(low.solids(), key=lambda s: s.bounding_box().min.X)
+    assert len(top.solids()) == 1 and len(sides) == 2, (len(top.solids()), len(sides))
+    return {"top": top.solids()[0], "side_L": sides[0], "side_R": sides[1]}
+
+
 def build(S):
-    """The new frames with their skirts, the trimmed panels and the sliding3 parts they replace."""
-    frames = {lid: M.new_frame(M.orig_frame(lid), lid) + skirt(lid, S) for lid in M.LIDS}
+    """The new frames (each a compound of 3 members) with their skirts, the trimmed panels and the sliding3 parts
+    they replace."""
+    mem = {lid: members(M.new_frame(M.orig_frame(lid), lid) + skirt(lid, S)) for lid in M.LIDS}
+    frames = {lid: bd.Compound(list(m.values())) for lid, m in mem.items()}
     tr = trimmed(S)
-    return {"frames": frames, "trimmed": tr, "replaced": set(M.REPLACED3) | set(tr)}
+    return {"frames": frames, "members": mem, "trimmed": tr, "replaced": set(M.REPLACED3) | set(tr)}
 
 
 if __name__ == "__main__":
@@ -65,5 +85,9 @@ if __name__ == "__main__":
     for lid, f in P["frames"].items():
         b = f.bounding_box()
         print(lid, "valid", f.is_valid, len(f.solids()), "x", round(b.min.X, 2), round(b.max.X, 2), "y", round(b.min.Y, 2), round(b.max.Y, 2))
+    for lid, m in P["members"].items():
+        for n, s in m.items():
+            b = s.bounding_box()
+            print(" ", lid, n, round(s.volume), [round(v, 2) for v in (b.min.X, b.min.Z, b.max.X, b.max.Z)])
     for k, t in P["trimmed"].items():
         print(k, TRIMMED[k], round(S[k].volume), "->", round(t.volume))

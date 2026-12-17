@@ -138,8 +138,9 @@ def s5(sc):
                       "勿用环氧/502 (会使PC开裂) / NO EPOXY OR CA (CRACKS PC)",
                       "两侧, 圆角及顶部同此截面 / SAME SECTION ALONG SIDES, CORNERS, TOP",
                       f"内板边缘离裙边{J.CLEAR:g} / INNER PANELS TRIMMED {J.CLEAR:g} CLEAR OF SKIRT",
+                      f"框体3件: 顶梁+2侧梁, z={J.SPLIT_Z:g}对接粘接 / FRAME: TOP + 2 SIDE MEMBERS, BUTT-BONDED AT z={J.SPLIT_Z:g}",
                       f"顶部锁扣处裙边开口 / SKIRT NOTCHED AT THE 2 TOP LATCHES ({J.NOTCH:g} CLEAR)"] + GEN)
-    a = sh.view(cut(xo - 4, 29.9, 30, 0.2), "top", at=(180, 175), label=f"截面 C-C (z=30)  {sc:g}:1", hidden=False)
+    a = sh.view(cut(xo - 4, 29.9, 30, 0.2), "top", at=(200, 190), label=f"截面 C-C (z=30)  {sc:g}:1", hidden=False)
     y0 = J.BODY_FACE[lid5][0]
     a.dim((xs + J.SKIRT_T, y0, 30), (xs + J.SKIRT_T, y0 + J.SKIRT_L, 30), orientation="v", offset=8, text=f"{J.SKIRT_L:g}")
     a.dim((J.SHELL_IN[0], y0 + 12, 30), (xs, y0 + 12, 30), orientation="h", offset=-4, text=f"{J.GAP:g}")

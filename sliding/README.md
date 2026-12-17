@@ -39,6 +39,11 @@ For a ready-made shell: nothing on the shell changes (no holes, tongue, windows 
 - Bond with a flexible structural adhesive for PC to aluminium (MS polymer or PU with the maker's PC primer), or
   acrylic foam tape of the gap's thickness. Not epoxy or cyanoacrylate (they can crack PC). Bond area about
   15 x 1200 mm per frame.
+- Each frame is three members, split at z = 224.3 (where the T-slot ends, as in sliding3's front frame): a top
+  member across the full width and two side members (STEPs `body_frame_{front,back}_{top,side_L,side_R}.step`).
+  Assembly: slide each lid's runners into the side members' T-slots from the top, then fit the top member (its
+  top plug closes the slot). The slot's 2.3 mm side walls leave no room for screws at the butt joint: each member
+  is held by its own skirt bond to the shell, and the butt faces are bonded too.
 - Room for the skirt: the front U spacer (sliding3 part 27, a 4 mm U strip just inside the shell's front edge),
   the back panel (37) and the bar under the top front (38) are trimmed 2.2 mm in from the shell's inner wall
   (0.2 mm clear of the skirt; they can be bonded to it). The two top latches (29, 30) are unchanged; the skirt is
@@ -53,7 +58,7 @@ For a ready-made shell: nothing on the shell changes (no holes, tongue, windows 
 - Same coordinates as sliding2. sliding3 already held an earlier revision of the lock on the front lid only
   (runners with the old pin-hole position, stop inserts, a three-piece front frame with the old holes, a groove
   filler) and a reworked back frame. These 9 parts are replaced by the current parts on BOTH lids: runners,
-  stops, top plugs, pin housings, plungers, and T-slot frames made from sliding2's original frames (one piece each).
+  stops, top plugs, pin housings, plungers, and T-slot frames made from sliding2's original frames (three members each, see above).
 - The four side latches and six tabs are gone in sliding3 (as the user removed them); nothing to replace.
 - All lock checks rerun and pass (lid rail ↔ frame face contact at the top of travel is a flat contact, now filtered).
 
