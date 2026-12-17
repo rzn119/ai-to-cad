@@ -16,7 +16,6 @@ rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
 JP = J.build(S)
 body = [S[k] for k in range(len(S)) if k not in rm and k not in JP["replaced"] and not any(k in v for v in lid_parts.values())]
-body += [JP["shell"]] + list(JP["panels"].values()) + JP["clips"]
 body += E.load()          # the bottom and the casters
 frames = JP["frames"]
 GEN = ["POM 除注明外 / POM UNLESS NOTED", "其余尺寸见STEP / OTHER DIMS: SEE STEP"]
@@ -122,22 +121,26 @@ def s4(sc):
     return sh, vs
 sh, doc = first_fit(s4, [(2,), (1.5,)]); sheets.append(sh); docs.append(doc); names.append("SL-102_small_parts")
 
-# 5. frame-to-shell joint: section through a clip (front frame, left side) and the clip
+# 5. frame-to-shell joint: section through the skirt (front frame, left side) at z = 30, and at the top
 def s5(sc):
-    lid5, sd5, z5 = "front", "L", J.CLIP_Z[1]
-    xo = J.SIDE[sd5]["outer"]
-    win = bd.Pos(xo - 3, -1160, z5 - 0.1) * bd.Box(30, 40, 0.2, align=(bd.Align.MIN,) * 3)
-    parts = [frames[lid5] & win, JP["shell"] & win, JP["panels"][lid5] & win] + [c & win for c in JP["clips"]] + [M.runner(lid5, sd5) & win]
-    sl = bd.Compound([p for p in parts if p is not None and p.solids()])
-    sh = Sheet("A3", scale=sc, title="框体连接 FRAME JOINT", part_number="SL-003", material="6061-T6 / PC / POM", revision="A",
-               notes=["榫槽: 箱体边缘1.5榫, 框槽1.75深, 每侧间隙0.3 / TONGUE 1.5 IN 1.75 GROOVE, 0.3 CLEAR",
-                      "槽内填弹性胶 (MS或PU, 勿用环氧/502) / FLEXIBLE ADHESIVE (MS/PU), NO EPOXY OR CA",
-                      "卡扣POM, 每框6个 / POM CLIPS, 6 PER FRAME", "箱体窗口比卡扣长1 (热胀) / SHELL WINDOW 1 LONGER (EXPANSION)"] + GEN)
-    a = sh.view(sl, "top", at=(150, 175), label=f"截面 C-C (z={z5:g})  {sc:g}:1", hidden=False)
-    b = sh.view(JP["clips"][1], "iso", at=(330, 175), label="卡扣 CLIP (POM)", hidden=False, scale=sc)
+    lid5, sd5 = "front", "L"
+    xo = 7164.04
+    def cut(x0, z0, dx, dz, axis_z=True):
+        win = bd.Pos(x0, -1160, z0) * bd.Box(dx, 45, dz, align=(bd.Align.MIN,) * 3)
+        parts = [frames[lid5] & win, S[J.SHELL] & win] + [M.runner(lid5, sd5) & win]
+        return bd.Compound([p for p in parts if p is not None and p.solids()])
+    sh = Sheet("A3", scale=sc, title="框体粘接 FRAME BOND", part_number="SL-003", material="6061-T6 / PC", revision="B",
+               notes=["箱体不作任何改动 (成品箱体) / SHELL UNCHANGED (READY-MADE)",
+                      f"框外裙边{J.SKIRT_T:g}厚, 搭接{J.SKIRT_L:g}, 胶缝{J.GAP:g} / SKIRT {J.SKIRT_T:g} THICK, {J.SKIRT_L:g} OVERLAP, {J.GAP:g} GAP",
+                      "弹性结构胶 (MS或PU, 配PC底涂) 或VHB泡棉胶带 / MS OR PU ADHESIVE WITH PC PRIMER, OR VHB TAPE",
+                      "勿用环氧/502 (会使PC开裂) / NO EPOXY OR CA (CRACKS PC)",
+                      "两侧, 圆角及顶部同此截面 / SAME SECTION ALONG SIDES, CORNERS, TOP"] + GEN)
+    a = sh.view(cut(xo - 4, 29.9, 30, 0.2), "top", at=(180, 175), label=f"截面 C-C (z=30)  {sc:g}:1", hidden=False)
     y0 = J.BODY_FACE[lid5][0]
-    a.dim((xo, y0, z5), (xo, y0 - J.GROOVE_D, z5), orientation="v", offset=-8, text=f"{J.GROOVE_D:g}")
-    return sh, (a, b)
+    a.dim((xo - J.GAP - J.SKIRT_T - 0.11, y0, 30), (xo - J.GAP - J.SKIRT_T - 0.11, y0 + J.SKIRT_L, 30), orientation="v", offset=-6, text=f"{J.SKIRT_L:g}")
+    a.note("裙边 SKIRT", (xo - J.GAP - J.SKIRT_T / 2 - 0.11, y0 + J.SKIRT_L * 0.6, 30), offset=(-22, 10))
+    a.note("箱体 SHELL (不改 UNCHANGED)", (xo + 2.0, y0 + J.SKIRT_L + 6, 30), offset=(14, 8))
+    return sh, (a,)
 sh, doc = first_fit(s5, [(4,), (3,), (2,)]); sheets.append(sh); docs.append(doc); names.append("SL-003_frame_joint")
 
 for n in LAST_NOTES:

@@ -42,7 +42,7 @@ STOP_Z = (-168.0, SLIDER_Z[0])                  # stop insert
 PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 2.9, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end; hole 0.8 from the runner's inner edge, pin 0.4 clear of the lid rail
 PIN_TIP_IN = 2.0                     # engaged tip: 2.0 mm from the slot centre line
 PIN_STROKE = 4.85                    # pulled: tip 0.4 clear of the slider's side
-HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 13.5), t=4.0)
+HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 11.5), t=4.0)   # ends 2.5 short of the body side: clear of the frame skirt's lip
 KNOB_D, KNOB_T = 11.0, 6.0
 CHAMFER = 2.5                        # 45 deg lead-in on the slider's lower outer edge (pushes the pin out)
 

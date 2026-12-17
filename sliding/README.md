@@ -32,17 +32,17 @@ hole now ends 0.8 mm inside the runner's edge (it broke through by 0.1 before); 
 the lid rail. All checks rerun and pass.
 
 ## Frame-to-shell joint (`src/frame_joint.py`, sheet SL-003, `src/check_joint.py`)
-Front and back frames (6061-T6 extrusion) to the PC shell, no metal fasteners:
-- Tongue and groove: 1.5 mm tongue on the shell edge (its 4.46 wall less 1.35 each side) in a 1.75 mm groove in the
-  frame's body-side face, 0.3 clear each side, filled with flexible adhesive (MS polymer or PU; no epoxy or
-  cyanoacrylate on PC). 1.0 mm of aluminium remains between the groove and the T-slot. Carries the body's
-  weight in bearing along the edge.
-- 12 POM snap clips (3 per side member): hook into a 1.2 mm groove along the frame's inner face (extrusion
-  feature), barb into a 3 x 9 window in the shell wall, 1 mm longer than the clip for PC/aluminium expansion.
-  They replace the six placeholder tabs. Small notches in the front and back panels where the clips pass.
-- Checked: tongue clear in its groove (0.22-0.3), clips touch frame and shell with no overlap, lids, runners
-  and lock parts clear of the clips over the full travel, runner sweep clear of the new frames. The front frame
-  still overlaps the shell by 603 mm3 where the original model already did (1288 mm3 before).
+For a ready-made shell: nothing on the shell or the panels changes (no holes, tongue, windows or clips).
+- Each 6061-T6 frame profile gets a bonding skirt: 1.5 mm thick, reaching 15 mm over the OUTSIDE of the shell's
+  edge along the sides, corners and top, 0.5 mm clear for the adhesive, joined to the frame by a 2 mm lip. (It
+  goes outside because the back panel sits flush against the shell's inner wall.)
+- Bond with a flexible structural adhesive for PC to aluminium (MS polymer or PU with the maker's PC primer), or
+  acrylic foam tape of the gap's thickness. Not epoxy or cyanoacrylate (they can crack PC). Bond area about
+  15 x 1200 mm per frame.
+- The pin housings end 2.5 mm short of the body side to clear the skirt's lip (0.53 mm).
+- Checked: 0.5 mm gap to the shell, lids and runners clear of the skirts over the full travel, lock parts clear,
+  runner sweep clear of the new frames. Where the skirt's lip touches the front and back panels (0.03-0.05 mm)
+  and two frame latches, those parts already reached into the original frame.
 
 ## Revision for sliding2.stp
 - The model moved 1020 mm along -y; the foot hinges, the joining rod and most runner strips are gone; two

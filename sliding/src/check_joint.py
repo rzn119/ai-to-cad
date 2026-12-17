@@ -1,47 +1,41 @@
-"""Checks for the frame-to-shell joint (frame_joint.py). Writes build/checks_joint.json."""
+"""Checks for the frame-to-shell joint (frame_joint.py): skirt gap to the unchanged shell, skirt vs everything
+else, lid parts and runners over the travel, lock parts. Writes build/checks_joint.json."""
 import json
 import build123d as bd
 import slide_lock as M
 import frame_joint as J
+import extra_body as E
 
 S = M.load_model()
 P = J.build(S)
-out = {}
+out = {"shell_changed": False, "panels_changed": False}
 vol = lambda x: round(x.volume, 2) if x and x.solids() else 0.0
+rm = set(M.old_runner_bits(S))
+extra = [x for x in E.load() if x.solids()]
 for lid in M.LIDS:
-    fr, sh = P["frames"][lid], P["shell"]
-    orig = vol(S[J.SHELL] & S[M.FRAME_IDX[lid]])
-    new = vol(sh & fr)
-    out[f"shell_vs_frame_{lid}"] = {"overlap_original_model_mm3": orig, "overlap_now_mm3": new}
-    t, g = J.tongue(S[J.SHELL], lid), J.groove(S[J.SHELL], lid)
-    out[f"tongue_{lid}"] = {"tongue_in_groove_min_gap_mm": round(t.distance_to(fr), 3),
-                            "groove_to_T_slot_aluminium_mm": round(min(g.distance_to(M.slot(lid, M.SIDES[sd][0])) for sd in M.SIDES), 2)}
-    clips = [c for c in P["clips"] if (c.center().Y > -1048) == (lid == "back")]
-    res = []
-    for c in clips:
-        r = {"vs_frame": vol(c & fr), "vs_shell": vol(c & sh), "vs_panel": vol(c & P["panels"][lid]),
-             "hook_contact_gap": round(c.distance_to(fr), 3), "barb_contact_gap": round(c.distance_to(sh), 3)}
-        res.append(r)
-    out[f"clips_{lid}"] = {k: sorted({r[k] for r in res}) for k in res[0]}
-    # lid parts and runners over the travel against the clips
-    lid_parts = [S[k] for k in range(len(S)) if M.is_lid(S[k], lid) and k not in set(M.old_runner_bits(S))]
-    hits = []
+    fr = P["frames"][lid]
+    sk = J.skirt(S[J.SHELL], lid)
+    y0, s = J.BODY_FACE[lid]
+    body_side = bd.Pos(7100, min(y0 + s * 0.1, y0 + s * 20), -300) * bd.Box(500, 19.9, 700, align=(bd.Align.MIN,) * 3)
+    out[f"skirt_{lid}"] = {"adhesive_gap_to_shell_mm": round((sk & body_side).distance_to(S[J.SHELL]), 3),
+                           "frame_vs_shell_overlap_now_mm3": vol(fr & S[J.SHELL]),
+                           "frame_vs_shell_overlap_in_original_model_mm3": vol(S[M.FRAME_IDX[lid]] & S[J.SHELL])}
+    # the skirt against every other body part (panels, casters, base...) and the lock parts
+    others = [S[k] for k in range(len(S)) if k not in P["replaced"] | {J.SHELL} | rm and not M.is_lid(S[k], lid)] + extra
+    hits = [vol(sk & o) for o in others if vol(sk & o) > 1e-3]
+    lock = [f(lid, sd) for sd in M.SIDES for f in (M.stop_insert, M.top_plug, M.housing)] + \
+           [M.plunger(lid, sd, p) for sd in M.SIDES for p in (0.0, M.PIN_STROKE)]
+    out[f"skirt_vs_body_parts_{lid}"] = hits or "clear"
+    out[f"skirt_vs_lock_parts_{lid}"] = [vol(sk & l) for l in lock if vol(sk & l) > 1e-3] or "clear"
+    out[f"housing_to_skirt_gap_{lid}"] = round(min(sk.distance_to(M.housing(lid, sd)) for sd in M.SIDES), 2)
+    lid_parts = [S[k] for k in range(len(S)) if M.is_lid(S[k], lid) and k not in rm]
+    h = []
     for dz in (0, 100, 200, 300, M.TRAVEL):
         for p in lid_parts + [M.runner(lid, sd) for sd in M.SIDES]:
-            q = bd.Pos(0, 0, dz) * p
-            for c in clips:
-                if vol(q & c) > 1e-3:
-                    hits.append(dz)
-    out[f"lid_vs_clips_{lid}"] = "clear over the travel" if not hits else sorted(set(hits))
-    # lock parts vs clips
-    lock = [f(lid, sd) for sd in M.SIDES for f in (M.stop_insert, M.top_plug, M.housing, M.plunger)]
-    out[f"lock_parts_vs_clips_{lid}"] = "clear" if not any(vol(a & c) > 1e-3 for a in lock for c in clips) else "HIT"
-# runner sweep against the new frames (the joint cuts the frames)
-sweep = {}
-for lid in M.LIDS:
-    for sd in M.SIDES:
-        h = [dz for dz in [0] + list(range(15, int(M.TRAVEL), 15)) + [M.TRAVEL] if vol(M.runner(lid, sd, dz) & P["frames"][lid]) > 1e-3]
-        sweep[f"{lid}_{sd}"] = h or "clear"
-out["runner_sweep_vs_new_frames"] = sweep
+            if vol(bd.Pos(0, 0, dz) * p & sk) > 1e-3:
+                h.append(dz)
+    out[f"lid_vs_skirt_{lid}"] = sorted(set(h)) or "clear over the travel"
+    out[f"runner_sweep_vs_new_frame_{lid}"] = {sd: [dz for dz in [0] + list(range(15, int(M.TRAVEL), 15)) + [M.TRAVEL]
+                                                    if vol(M.runner(lid, sd, dz) & fr) > 1e-3] or "clear" for sd in M.SIDES}
 json.dump(out, open(M.ROOT / "build" / "checks_joint.json", "w"), indent=1)
 print(json.dumps(out, indent=1))
