@@ -111,6 +111,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
       <tr><td>Top plug (slot top)</td><td class="n">4</td><td>POM</td><td>press fit</td></tr>
       <tr><td>Pin housing</td><td class="n">4</td><td>POM</td><td>two pegs into Ø3.2 holes</td></tr>
       <tr><td>Pin with knob and moulded spring</td><td class="n">4</td><td>POM</td><td>in the housing</td></tr>
+      <tr><td>Frame clip (frame to shell)</td><td class="n">12</td><td>POM</td><td>hooks the frame's inner groove, snaps into a window in the shell</td></tr>
       <tr><td>Body frame: T-slot profile, holes</td><td class="n">2</td><td>Al-Mg alloy</td><td>per side: 1 × Ø5.4, 2 × Ø3.2, 1 × Ø4 drilled</td></tr>
     </tbody>
   </table></div>
@@ -172,7 +173,7 @@ function place(){
   const lift = -META.body_bottom;
   if (grid) grid.position.y = floor + lift;
   if (root) {
-    for (const k of ["body", "frames", "fixed_parts"]) if (groups[k]) groups[k].position.z = lift;
+    for (const k of ["body", "frames", "fixed_parts", "clips"]) if (groups[k]) groups[k].position.z = lift;
     for (const k of ["lid_back", "lid_front", "runners_back", "runners_front"]) if (groups[k]) groups[k].position.z = lift + dz;
     for (const p of META.plungers) if (groups[p.name]) { groups[p.name].position.z = lift; groups[p.name].position.x = p.dir * pinOut(); }
   }
@@ -229,7 +230,7 @@ $("closeup").onclick = () => {
 };
 
 function b64(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
-const COLORS = {body: 0xd9dee4, frames: 0x8ea3b8, lid_back: 0xc8b59a, lid_front: 0xc8b59a, runners_back: 0xe8a33d, runners_front: 0xe8a33d, fixed_parts: 0x3d7be8};
+const COLORS = {body: 0xd9dee4, frames: 0x8ea3b8, lid_back: 0xc8b59a, lid_front: 0xc8b59a, runners_back: 0xe8a33d, runners_front: 0xe8a33d, fixed_parts: 0x3d7be8, clips: 0x2e9e6a};
 
 (function init(){
   place();

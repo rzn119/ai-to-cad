@@ -8,14 +8,17 @@ from cad.eng_drawing import Sheet
 from drawkit import render, write, LAST_NOTES
 import slide_lock as M
 import extra_body as E
+import frame_joint as J
 
 OUT = M.ROOT / "exports"
 S = M.load_model()
 rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
-body = [S[k] for k in range(len(S)) if k not in rm and k not in M.FRAME_IDX.values() and not any(k in v for v in lid_parts.values())]
+JP = J.build(S)
+body = [S[k] for k in range(len(S)) if k not in rm and k not in JP["replaced"] and not any(k in v for v in lid_parts.values())]
+body += [JP["shell"]] + list(JP["panels"].values()) + JP["clips"]
 body += E.load()          # the bottom and the casters
-frames = {lid: M.new_frame(S[M.FRAME_IDX[lid]], lid) for lid in M.LIDS}
+frames = JP["frames"]
 GEN = ["POM 除注明外 / POM UNLESS NOTED", "其余尺寸见STEP / OTHER DIMS: SEE STEP"]
 
 
@@ -118,6 +121,24 @@ def s4(sc):
         vs.append(v)
     return sh, vs
 sh, doc = first_fit(s4, [(2,), (1.5,)]); sheets.append(sh); docs.append(doc); names.append("SL-102_small_parts")
+
+# 5. frame-to-shell joint: section through a clip (front frame, left side) and the clip
+def s5(sc):
+    lid5, sd5, z5 = "front", "L", J.CLIP_Z[1]
+    xo = J.SIDE[sd5]["outer"]
+    win = bd.Pos(xo - 3, -1160, z5 - 0.1) * bd.Box(30, 40, 0.2, align=(bd.Align.MIN,) * 3)
+    parts = [frames[lid5] & win, JP["shell"] & win, JP["panels"][lid5] & win] + [c & win for c in JP["clips"]] + [M.runner(lid5, sd5) & win]
+    sl = bd.Compound([p for p in parts if p is not None and p.solids()])
+    sh = Sheet("A3", scale=sc, title="框体连接 FRAME JOINT", part_number="SL-003", material="6061-T6 / PC / POM", revision="A",
+               notes=["榫槽: 箱体边缘1.5榫, 框槽1.75深, 每侧间隙0.3 / TONGUE 1.5 IN 1.75 GROOVE, 0.3 CLEAR",
+                      "槽内填弹性胶 (MS或PU, 勿用环氧/502) / FLEXIBLE ADHESIVE (MS/PU), NO EPOXY OR CA",
+                      "卡扣POM, 每框6个 / POM CLIPS, 6 PER FRAME", "箱体窗口比卡扣长1 (热胀) / SHELL WINDOW 1 LONGER (EXPANSION)"] + GEN)
+    a = sh.view(sl, "top", at=(150, 175), label=f"截面 C-C (z={z5:g})  {sc:g}:1", hidden=False)
+    b = sh.view(JP["clips"][1], "iso", at=(330, 175), label="卡扣 CLIP (POM)", hidden=False, scale=sc)
+    y0 = J.BODY_FACE[lid5][0]
+    a.dim((xo, y0, z5), (xo, y0 - J.GROOVE_D, z5), orientation="v", offset=-8, text=f"{J.GROOVE_D:g}")
+    return sh, (a, b)
+sh, doc = first_fit(s5, [(4,), (3,), (2,)]); sheets.append(sh); docs.append(doc); names.append("SL-003_frame_joint")
 
 for n in LAST_NOTES:
     print("note:", n)

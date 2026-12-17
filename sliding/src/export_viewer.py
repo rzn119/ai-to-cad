@@ -3,18 +3,24 @@ import json
 import build123d as bd
 import slide_lock as M
 import extra_body as E
+import frame_joint as J
 
 S = M.load_model()
 OUT = M.ROOT / "build" / "viewer"; OUT.mkdir(parents=True, exist_ok=True)
 STEP = M.ROOT / "exports" / "STEP"; STEP.mkdir(parents=True, exist_ok=True)
 rm = set(M.old_runner_bits(S))
 lid_parts = {lid: [k for k in range(len(S)) if k not in rm and M.is_lid(S[k], lid)] for lid in M.LIDS}
-body = [S[k] for k in range(len(S)) if k not in rm and k not in M.FRAME_IDX.values() and not any(k in v for v in lid_parts.values())]
+JP = J.build(S)            # frame-to-shell joint: new shell (tongue, windows), frames (grooves), notched panels, clips
+body = [S[k] for k in range(len(S)) if k not in rm and k not in JP["replaced"] and not any(k in v for v in lid_parts.values())]
+body += [JP["shell"]] + list(JP["panels"].values())
 body += E.load()          # the bottom and the casters, from 3d_printing_combined_manufacture2.stp
 glb = lambda shp, name: bd.export_gltf(shp, str(OUT / f"{name}.glb"), binary=True, linear_deflection=0.4, angular_deflection=0.35)
 glb(bd.Compound(body), "body")
-frames = {lid: M.new_frame(S[M.FRAME_IDX[lid]], lid) for lid in M.LIDS}
+frames = JP["frames"]
 glb(bd.Compound(list(frames.values())), "frames")
+glb(bd.Compound(JP["clips"]), "clips")
+lid, sd = "back", "L"
+bd.export_step(JP["clips"][0], str(STEP / "frame_clip.step"))
 fixed, meta = [], {"travel": M.TRAVEL, "plungers": [], "stroke": M.PIN_STROKE}
 for lid, (y_face, s) in M.LIDS.items():
     glb(bd.Compound([S[k] for k in lid_parts[lid]]), f"lid_{lid}")
@@ -33,7 +39,7 @@ for nm, shp in (("runner", M.runner(lid, sd)), ("stop_insert", M.stop_insert(lid
 for l2, f in frames.items():
     bd.export_step(f, str(STEP / f"body_frame_{l2}_T_slot.step"))
 for mode, dz in (("shelf_mode", 0.0), ("suitcase_mode", M.TRAVEL)):
-    kids = body + list(frames.values()) + fixed
+    kids = body + list(frames.values()) + fixed + JP["clips"]
     for l2 in M.LIDS:
         kids += [bd.Pos(0, 0, dz) * S[k] for k in lid_parts[l2]] + [M.runner(l2, s2, dz) for s2 in M.SIDES]
         kids += [M.plunger(l2, s2) for s2 in M.SIDES]

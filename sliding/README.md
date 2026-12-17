@@ -26,6 +26,19 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
 
+## Frame-to-shell joint (`src/frame_joint.py`, sheet SL-003, `src/check_joint.py`)
+Front and back frames (6061-T6 extrusion) to the PC shell, no metal fasteners:
+- Tongue and groove: 1.5 mm tongue on the shell edge (its 4.46 wall less 1.35 each side) in a 1.75 mm groove in the
+  frame's body-side face, 0.3 clear each side, filled with flexible adhesive (MS polymer or PU; no epoxy or
+  cyanoacrylate on PC). 1.0 mm of aluminium remains between the groove and the T-slot. Carries the body's
+  weight in bearing along the edge.
+- 12 POM snap clips (3 per side member): hook into a 1.2 mm groove along the frame's inner face (extrusion
+  feature), barb into a 3 x 9 window in the shell wall, 1 mm longer than the clip for PC/aluminium expansion.
+  They replace the six placeholder tabs. Small notches in the front and back panels where the clips pass.
+- Checked: tongue clear in its groove (0.22-0.3), clips touch frame and shell with no overlap, lids, runners
+  and lock parts clear of the clips over the full travel, runner sweep clear of the new frames. The front frame
+  still overlaps the shell by 603 mm3 where the original model already did (1288 mm3 before).
+
 ## Revision for sliding2.stp
 - The model moved 1020 mm along -y; the foot hinges, the joining rod and most runner strips are gone; two
   blocks (11.5 x 12 x 43.8) were added at the bottom of the front lid's side rails.
