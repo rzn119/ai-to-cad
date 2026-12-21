@@ -62,15 +62,16 @@ sh, doc = first_fit(s1, [(0.2,), (0.1,)]); sheets.append(sh); docs.append(doc); 
 lid, sd = "back", "L"
 xc, o = M.SIDES[sd]
 def corner_slice(z, h=0.2):
-    win = bd.Pos(xc - 22, 50 + M.DY, z - h / 2) * bd.Box(44, 50, h, align=(bd.Align.MIN,) * 3)
+    win = bd.Pos(xc - 22, M.LIDS[lid][0] - 26, z - h / 2) * bd.Box(44, 36, h, align=(bd.Align.MIN,) * 3)
     parts = [frames[lid] & win, M.runner(lid, sd) & win, M.plunger(lid, sd) & win, M.housing(lid, sd) & win]
     lidc = [S[k] & win for k in lid_parts[lid] if S[k].bounding_box().min.Z <= z <= S[k].bounding_box().max.Z]
     return bd.Compound([p for p in parts + lidc if p is not None and p.solids()])
 def s2(sc):
-    sh = Sheet("A3", scale=sc, title="锁销截面 LOCK SECTION A-A", part_number="SL-002", material="—", revision="A",
+    sh = Sheet("A3", scale=sc, title="锁销截面 LOCK SECTION A-A", part_number="SL-002", material="—", revision="B",
                notes=["截面A-A: 插销高度 (置物架形态) / A-A AT PIN HEIGHT, SHELF MODE",
                       "截面B-B: 滑条 / B-B THROUGH THE STRIP", "T形槽为型材一体成型 / T-SLOT IS PART OF THE EXTRUSION",
-                      "间隙0.2 / CLEARANCES 0.2"] + GEN)
+                      "间隙0.2 / CLEARANCES 0.2",
+                      f"插销居中于14框厚 (u={M.PIN_U:g}) / PIN CENTRED IN THE 14 FRAME (u={M.PIN_U:g})"] + GEN)
     a = sh.view(corner_slice(M.PIN_Z), "top", at=(120, 180), label=f"A-A  {sc:g}:1", hidden=False)
     b = sh.view(corner_slice(-300.0), "top", at=(300, 180), label=f"B-B  {sc:g}:1", hidden=False)
     yf, s = M.LIDS[lid]
@@ -80,7 +81,8 @@ def s2(sc):
     a.dim((xc - M.HEAD, y(M.HEAD_U), z), (xc + M.HEAD, y(M.HEAD_U), z), orientation="h", text="13.3")
     a.dim((xc + M.MEMBER, y(0), z), (xc + M.MEMBER, y(M.HEAD_U), z), orientation="v", text="11.3")
     a.dim((xc + M.MEMBER, y(0), z), (xc + M.MEMBER, y(M.NECK_U), z), orientation="v", offset=6, text="3.5")
-    a.note("Ø5 插销 PIN", (xc - 6.0, y(M.PIN_U), z), offset=(-25, 18))
+    a.dim((xc - M.MEMBER, y(0), z), (xc - M.MEMBER, y(M.PIN_U), z), orientation="v", offset=-50, text=f"{M.PIN_U:g}")
+    a.note("Ø5 插销 PIN", (xc - 6.0, y(M.PIN_U), z), offset=(8, -48))
     b.dim((xc - M.R_NECK, y(0), -300), (xc + M.R_NECK, y(0), -300), orientation="h", text="8.9")
     return sh, (a, b)
 sh, doc = first_fit(s2, [(4,), (3,), (2,)]); sheets.append(sh); docs.append(doc); names.append("SL-002_section")

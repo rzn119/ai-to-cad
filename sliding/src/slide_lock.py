@@ -37,16 +37,16 @@ MEMBER = 8.95                        # half width of the frame side member
 
 NECK, NECK_U = 4.65, 3.5             # T-slot mouth: half width, depth
 HEAD, HEAD_U = 6.65, 11.3            # T-slot chamber: half width, total depth
-R_NECK, R_HEAD, R_HEAD_U0, R_HEAD_U1 = 4.45, 6.45, 3.7, 7.0     # runner (0.2 clear)
+R_NECK, R_HEAD, R_HEAD_U0, R_HEAD_U1 = 4.45, 6.45, 3.7, 11.1    # runner (0.2 clear); head fills the chamber's depth
 SLIDER_Z = (-160.0, -105.0)          # shelf-mode z
 STRIP_Z = (-474.0, -160.0)           # ends 2.6 mm above the front lid's new blocks (z -476.6)
-STRIP_U = 6.4
+STRIP_U = 10.3                       # strip depth: room for the pin hole (u 4.3-9.7) with 0.6 behind it
 SLOT_TOP = SLIDER_Z[1] + TRAVEL + 0.3          # 224.3: slider stops 0.3 under the top plug
-STOP_Z = (-168.0, SLIDER_Z[0])                  # stop insert
-PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 2.9, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end; hole 0.8 from the runner's inner edge, pin 0.4 clear of the lid rail
+STOP_Z = (FRAME_Z0, SLIDER_Z[0])                # stop insert: from the bottom bar (it rests on it) up to the slider
+PIN_Z, PIN_U, PIN_D, HOLE_D = -140.0, 7.0, 5.0, 5.4   # hole B at -469, 5 mm above the strip's end; pin centred in the 14 mm frame: its hole (u 4.3-9.7) lies in the slot chamber's side wall (u 3.5-11.3), clear of the frame's front edge and inside the housing
 PIN_TIP_IN = 2.0                     # engaged tip: 2.0 mm from the slot centre line
 PIN_STROKE = 4.85                    # pulled: tip 0.4 clear of the slider's side
-HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(0.6, 11.5), t=4.0)   # ends 2.5 short of the frame's body-side face
+HOUSING = dict(z=(PIN_Z - 12.0, PIN_Z + 12.0), u=(1.0, 13.0), t=4.0)   # centred on the pin (u 7) in the 14 mm frame
 KNOB_D, KNOB_T = 11.0, 6.0
 CHAMFER = 2.5                        # 45 deg lead-in on the slider's lower outer edge (pushes the pin out)
 
@@ -91,8 +91,7 @@ def stop_insert(lid, side):
     xc, o = SIDES[side]
     cheeks = xu_box(lid, xc, -HEAD, -NECK, NECK_U, HEAD_U, *STOP_Z) + xu_box(lid, xc, NECK, HEAD, NECK_U, HEAD_U, *STOP_Z)
     back = xu_box(lid, xc, -NECK, NECK, STRIP_U + 0.2, HEAD_U, *STOP_Z)
-    peg = xu_box(lid, xc, -1.9, 1.9, HEAD_U, 13.6, STOP_Z[0] + 2, STOP_Z[0] + 5.8)
-    return cheeks + back + peg
+    return cheeks + back            # slid down the slot before the top member goes on; rests on the bottom bar, bonded
 
 
 def top_plug(lid, side):
@@ -117,7 +116,7 @@ def plunger(lid, side, pulled=0.0):
     tip = o * PIN_TIP_IN
     x_out = o * (MEMBER + HOUSING["t"] + 1.5)
     p = x_cyl(lid, xc, PIN_D, tip, x_out, PIN_U, PIN_Z)
-    p += x_cyl(lid, xc, KNOB_D, x_out, x_out + o * KNOB_T, PIN_U + 2.0, PIN_Z)
+    p += x_cyl(lid, xc, KNOB_D, x_out, x_out + o * KNOB_T, PIN_U, PIN_Z)
     return bd.Pos(o * pulled, 0, 0) * p
 
 
@@ -127,7 +126,6 @@ def frame_cuts(lid, side):
     c += x_cyl(lid, xc, HOLE_D, o * (MEMBER + 1), o * (NECK - 0.3), PIN_U, PIN_Z)                    # pin hole, into the slot
     for zp in (HOUSING["z"][0] + 4, HOUSING["z"][1] - 4):
         c += x_cyl(lid, xc, 3.2, o * (MEMBER + 0.1), o * (MEMBER - 2.0), 10.0, zp)                   # housing pegs
-    c += xu_box(lid, xc, -2.0, 2.0, HEAD_U - 0.1, 13.7, STOP_Z[0] + 1.9, STOP_Z[0] + 5.9)          # stop peg
     return c
 
 
@@ -138,6 +136,16 @@ def new_frame(frame, lid):
     for side in SIDES:
         out = out - frame_cuts(lid, side)
     return out
+
+
+BOTTOM_IDX3 = {"front": 39, "back": 40}   # sliding3.stp: the bar under each frame (the frame's bottom member)
+
+
+def bottom_bar(bar, lid):
+    """The bottom bar with a slot for the runner strip at each side (shelf mode: the strip hangs through it)."""
+    for xc, _ in SIDES.values():
+        bar = bar - xu_box(lid, xc, -R_NECK - 0.2, R_NECK + 0.2, -0.5, STRIP_U + 0.2, FRAME_Z0 - 40, FRAME_Z0 + 0.01)
+    return bar
 
 
 def load_model():

@@ -74,9 +74,11 @@ def build(S):
     """The new frames (each a compound of 3 members) with their skirts, the trimmed panels and the sliding3 parts
     they replace."""
     mem = {lid: members(M.new_frame(M.orig_frame(lid), lid) + skirt(lid, S)) for lid in M.LIDS}
+    for lid, k in M.BOTTOM_IDX3.items():
+        mem[lid]["bottom"] = M.bottom_bar(S[k], lid)
     frames = {lid: bd.Compound(list(m.values())) for lid, m in mem.items()}
     tr = trimmed(S)
-    return {"frames": frames, "members": mem, "trimmed": tr, "replaced": set(M.REPLACED3) | set(tr)}
+    return {"frames": frames, "members": mem, "trimmed": tr, "replaced": set(M.REPLACED3) | set(tr) | set(M.BOTTOM_IDX3.values())}
 
 
 if __name__ == "__main__":

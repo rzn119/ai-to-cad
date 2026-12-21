@@ -14,7 +14,8 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
   pegs): goes through a Ø5.4 hole in the frame wall into hole A or B. It rides on the runner (2.45 mm out on
   the strip, 4.45 on the slider; a 2.5 mm 45° ramp on the slider pushes it aside) and clicks in by itself.
   Pull stroke 4.85 mm.
-- **Stop insert** (slot bottom, z −168…−160) and **top plug** (slot top): end stops for the slider.
+- **Stop insert** (slot bottom, z −182.4…−160, resting on the frame's bottom bar, bonded) and **top plug** (slot
+  top): end stops for the slider. The bottom bar has a strip-wide slot so the strip can hang through it in shelf mode.
 - Suitcase → shelf: pull both knobs of a lid, the lid slides down by its weight, the pins click into A.
   Shelf → suitcase: unload, hold the body, pull the knobs, the body lowers, the pins click into B.
 
@@ -25,6 +26,17 @@ as legs). Viewer: `viewer/index.html` (animated). Drawings: `exports/PDF/sliding
 - Pins fully seated (no overlap) at both ends; pin clear of the frame and the housing engaged and pulled.
 - Shelf mode: slider on its stop (0.0 gap). Suitcase mode: slider 0.3 under the top plug.
 - Load (estimate, not tested): Ø5 POM pin in shear ≈ 590 N each, 240 kg for four.
+
+## Pin centred in the frame (supersedes "Pin hole moved" below)
+At u = 2.9 the Ø5.4 hole ran 0.2 mm from the frame's front edge, across the step of the slot's mouth, and broke
+out of the housing's front edge. The pin now sits at u = 7.0, the middle of the 14 mm frame: its hole (u 4.3–9.7)
+goes through the slot chamber's side wall (u 3.5–11.3), 0.8 mm clear of the mouth step and 1.6 mm of the
+chamber's back. To carry the holes, the runner's T-head now fills the chamber's depth (u 3.7–11.1, was 7.0) and
+the strip goes to u 10.3 (was 6.4); both holes keep ≥ 0.6 mm of wall all round. The housing is centred on the pin
+(u 1–13), and so is the knob. The stop insert's peg and its frame hole are gone (the insert now rests on the bottom
+bar). New check `src/check_runner_body.py`: the runners against every body part over the travel — it found the
+strip running into the frame's solid bottom bar in shelf mode (also before this change); the bar is now slotted.
+All checks pass.
 
 ## Pin hole moved
 The pin and its holes moved 0.9 mm toward the lid (centre 2.9 mm from the contact face, was 3.8): the 5.4 mm

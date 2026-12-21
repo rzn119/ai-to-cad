@@ -1,10 +1,10 @@
 """Writes explainer/index.html: to-scale diagrams of the slider, strip, stop insert, pin and ramp.
 Dimensions are the model's (src/slide_lock.py), copied here."""
 NECK, NECK_U, HEAD, HEAD_U = 4.65, 3.5, 6.65, 11.3
-R_NECK, R_HEAD, H0, H1 = 4.45, 6.45, 3.7, 7.0
-STRIP_U, MEMBER, DEPTH = 6.4, 8.95, 14.1
-STOP_Z, SLIDER_Z, FRAME_Z0 = (-168.0, -160.0), (-160.0, -105.0), -182.4
-PIN_Z, PIN_U, PIN_D, TIP = -140.0, 3.8, 5.0, 2.0
+R_NECK, R_HEAD, H0, H1 = 4.45, 6.45, 3.7, 11.1
+STRIP_U, MEMBER, DEPTH = 10.3, 8.95, 14.1
+STOP_Z, SLIDER_Z, FRAME_Z0 = (-182.4, -160.0), (-160.0, -105.0), -182.4
+PIN_Z, PIN_U, PIN_D, TIP = -140.0, 7.0, 5.0, 2.0
 CHAMFER = 2.5
 
 def poly(pts, cls, extra=""):
@@ -32,7 +32,7 @@ def section(kind):
     if kind == "slider":
         g.append(poly([(X(-R_NECK), U(-3)), (X(R_NECK), U(-3)), (X(R_NECK), U(H0)), (X(R_HEAD), U(H0)), (X(R_HEAD), U(H1)),
                        (X(-R_HEAD), U(H1)), (X(-R_HEAD), U(H0)), (X(-R_NECK), U(H0))], "runner"))
-        g.append(rect(X(-MEMBER - 4), U(0.6), X(-MEMBER), U(13.5), "fixed"))
+        g.append(rect(X(-MEMBER - 4), U(1.0), X(-MEMBER), U(13.0), "fixed"))
         g.append(rect(X(-MEMBER - 10.5), U(PIN_U - 5.5), X(-MEMBER - 4.5), U(PIN_U + 5.5), "pin"))
         g.append(rect(X(-MEMBER - 4.5), U(PIN_U - PIN_D / 2), X(-TIP), U(PIN_U + PIN_D / 2), "pin"))
         g.append(L(X(10.5), U(0.5), "neck 8.9")); g.append(line(X(10.3), U(0), X(R_NECK + 0.3), U(1.5)))
@@ -70,7 +70,7 @@ def elevation():
     g.append(rect(X(-MEMBER), Z(oz), X(MEMBER), Z(FRAME_Z0), "frame faint"))
     g.append(rect(X(-HEAD), Z(oz), X(HEAD), Z(FRAME_Z0), "slotchamber"))
     g.append(line(X(-MEMBER - 3), Z(FRAME_Z0), X(MEMBER + 3), Z(FRAME_Z0), "edge"))
-    g.append(text(X(MEMBER + 4), Z(FRAME_Z0) + 4, "frame bottom end", "lbl muted"))
+    g.append(text(X(MEMBER + 4), Z(FRAME_Z0) + 4, "frame bottom end (bottom bar below, slotted for the strip)", "lbl muted"))
     # stop cheeks
     for sgn in (-1, 1):
         a, b = sorted((sgn * NECK, sgn * HEAD))
