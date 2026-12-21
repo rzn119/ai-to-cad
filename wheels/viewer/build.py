@@ -1,0 +1,8 @@
+"""Embed the GLBs and meta into viewer/index.html (run after src/export.py)."""
+import json, base64, pathlib
+R = pathlib.Path(__file__).resolve().parent.parent
+d = R / "build" / "viewer"
+t = (R / "viewer" / "template.html").read_text()
+glbs = {p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted(d.glob("*.glb"))}
+(R / "viewer" / "index.html").write_text(t.replace("__GLBS__", json.dumps(glbs)).replace("__META__", (d / "meta.json").read_text()))
+print("ok", sum(len(v) for v in glbs.values()))

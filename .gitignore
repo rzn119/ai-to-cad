@@ -4,3 +4,4 @@ suitcase_print/tmp/
 suitcase_print/build/assembled/
 suitcase_print/build/v3/assembled/
 __pycache__/
+wheels/build/viewer/

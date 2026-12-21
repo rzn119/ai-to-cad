@@ -1,0 +1,211 @@
+<title>Detachable wheels</title>
+<meta name="claude:search" content="Interactive 3D model of a suitcase base with four detachable swivel wheels. Switch between suitcase mode with the wheels clipped in and shelf mode where each wheel's release button slides and the wheel drops out; swivel the wheels or see through the base. A to-scale top view of the keyhole latch shows the stem locked and released, with steps and a parts list below. Also known as a quick-release caster, push-button removable luggage wheel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Archivo:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f1f3f5,#12181e);--panel:light-dark(#fff,#1a222a);--ink:light-dark(#1c2630,#e3e8ed);--muted:light-dark(#5a6773,#98a5b2);
+  --line:light-dark(#d5dbe1,#2c3843);--accent:light-dark(#c4561f,#f08a52);--soft:light-dark(#f7e6dc,#3a2418);--ok:light-dark(#2c7a4b,#6cc28f);
+  --stage:light-dark(#e7ebef,#182028);--pom:#e8a33d;--wheel:#7d8790;--steel:#9aa6b2;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:26px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;gap:26px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:22px}h3{font-size:17px}
+p{margin:0;max-width:68ch}.lede{color:var(--muted);font-size:17px}
+header{display:grid;gap:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.bench{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;align-content:start}
+#stage{position:relative;background:var(--stage);border-radius:10px;border:1px solid var(--line);min-height:460px;overflow:hidden}
+#stage canvas{display:block;width:100%;touch-action:none}
+#fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px var(--body);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#status{font-weight:600;padding:10px 12px;border-radius:8px;background:var(--soft)}
+#status.ok{color:var(--ok)}
+svg text{font:13px var(--body);fill:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.steps .card b{font-family:var(--display);font-size:26px;color:var(--accent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}td.n{text-align:right;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.figs div{display:grid;gap:2px}.figs strong{font-family:var(--display);font-size:28px}.figs span{color:var(--muted);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<div class="wrap">
+<header>
+  <h1>Wheels that click in for travel and slide off for shelf mode</h1>
+  <p class="lede">Four swivel wheels hold the suitcase base 50 mm off the ground. Each wheel's stem is caught by a sprung keyhole latch inside the base; slide its button 3.5 mm and the wheel drops out, as in the quick-release reference.</p>
+</header>
+
+<section class="bench">
+  <div class="card" style="padding:12px">
+    <div id="stage"><div id="fallback" hidden>The 3D view needs WebGL and the three.js library, which didn't load here. The latch diagram and parts list still apply.</div></div>
+    <div class="bar">
+      <button id="b-suit" aria-pressed="true">Suitcase mode</button>
+      <button id="b-shelf" aria-pressed="false">Shelf mode: wheels off</button>
+      <button id="b-swivel" aria-pressed="false">Swivel</button>
+      <button id="b-xray" aria-pressed="false">See-through base</button>
+      <button id="b-home">Reset view</button>
+    </div>
+  </div>
+  <div class="card">
+    <div id="status" class="ok">Suitcase mode: all four wheels locked in.</div>
+    <h3>Latch, seen from above (to scale)</h3>
+    <svg id="latch" viewBox="0 0 320 190" role="img" aria-label="Top view of the keyhole slider around the wheel stem"></svg>
+    <p style="color:var(--muted);font-size:15px">Orange: the POM slider. Grey: the steel stem; its groove (dashed, 6 mm) sits in the 6.3 mm slot when locked. Released, the 8.6 mm hole clears the 8 mm stem.</p>
+    <div class="figs">
+      <div><strong>50 mm</strong><span>ground clearance under the base</span></div>
+      <div><strong>3.5 mm</strong><span>button travel to release</span></div>
+      <div><strong>2 × Ø36</strong><span>twin wheels, 10 mm trail</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="steps">
+  <div class="card"><b>1</b><h3>Fit a wheel</h3><p>Push the stem into its socket. The stem's cone cams the slider aside on the slot's chamfer, the spring snaps it back into the groove: click.</p></div>
+  <div class="card"><b>2</b><h3>Travel</h3><p>The wheel turns freely on its stem; the slider stays in the groove, so pulling the wheel doesn't release it.</p></div>
+  <div class="card"><b>3</b><h3>Shelf mode</h3><p>Once the lids are slid down as legs, slide each button toward its wheel and lift the wheel off. The buttons sit 3 mm proud of the base, inside the wheel's footprint.</p></div>
+</section>
+
+<section class="card">
+  <h2>Parts per wheel (4 per suitcase)</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Part</th><th>Material</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Socket boss</td><td>Moulded in the base</td><td>Ø22, from the floor up 14 mm; Ø8.3 bore through the floor with a lead-in; 2 holes for the cap's pegs; button slot in the floor</td></tr>
+      <tr><td>Socket cap</td><td>POM</td><td>Ø22 × 6.25; channel for the slider; blind bore for the stem's top; 2 pegs, bonded</td></tr>
+      <tr><td>Release slider</td><td>POM</td><td>2 mm keyhole plate: 6.3 slot (chamfered underside) + Ø8.6 release hole; tab through the floor as the button, grip ridges</td></tr>
+      <tr><td>Spring</td><td>Steel</td><td>Ø4, 0.4 wire, 5 coils, 9 free; 7 locked, 3.5 released</td></tr>
+      <tr><td>Wheel unit</td><td>Steel stem, POM arm, TPU-tyred wheels</td><td>Ø8 stem with a 6 mm groove; Ø22 collar; arm with 10 mm trail; 2 × Ø36 × 9 wheels</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:15px">Checked in the model: seated with no overlap, held by the slider when pulled, free to drop when released, full 360° swivel clear of the base, the buttons and the other wheels, and inside the base's footprint. The lids that become legs in shelf mode are not part of this base model.</p>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const GLB = __GLBS__;
+const META = __META__;
+const $ = id => document.getElementById(id);
+const T = META.travel, LIFT = 329;
+let mode = "suitcase", rel = 0, lift = 0, drop = 0, swivel = false, ang = 0, xray = false;
+let target = {rel: 0, lift: 0, drop: 0};
+const groups = {}, mats = {};
+
+function latch(){
+  const s = 8, ox = 100, oy = 95, X = v => ox + v * s, g = [];
+  const off = -rel * T;
+  g.push(`<g transform="translate(${off * s} 0)">`);
+  g.push(`<path fill="var(--pom)" fill-rule="evenodd" d="M${X(-9)} ${oy - 5 * s}H${X(22)}V${oy + 5 * s}H${X(-9)}Z
+    M${X(0)} ${oy - 3.15 * s}H${X(T)}A${4.3 * s} ${4.3 * s} 0 1 1 ${X(T)} ${oy + 3.15 * s}H${X(0)}A${3.15 * s} ${3.15 * s} 0 0 1 ${X(0)} ${oy - 3.15 * s}Z"/>`);
+  g.push(`<rect x="${X(18)}" y="${oy - 5 * s}" width="${4 * s}" height="${10 * s}" fill="none" stroke="var(--ink)" stroke-dasharray="4 3"/>`);
+  g.push(`</g>`);
+  g.push(`<circle cx="${X(0)}" cy="${oy}" r="${4 * s}" fill="var(--steel)" fill-opacity=".55" stroke="var(--ink)"/>`);
+  g.push(`<circle cx="${X(0)}" cy="${oy}" r="${3 * s}" fill="none" stroke="var(--ink)" stroke-dasharray="5 4"/>`);
+  g.push(`<text x="${X(0)}" y="${oy + 6.5 * s}" text-anchor="middle">stem</text>`);
+  g.push(`<text x="${X(20) + off * s}" y="${oy - 6 * s}" text-anchor="middle">button</text>`);
+  $("latch").innerHTML = g.join("");
+}
+
+function status(){
+  const s = $("status");
+  if (mode === "suitcase" && rel < .01 && drop < .5) { s.textContent = "Suitcase mode: all four wheels locked in, 50 mm off the ground."; s.className = "ok"; }
+  else if (mode === "shelf" && drop > LIFT - 1) { s.textContent = "Shelf mode: the wheels are off. The base stands on the lids (not shown)."; s.className = "ok"; }
+  else if (rel > .5 && drop < 1) { s.textContent = "Buttons slid: the stems are free."; s.className = ""; }
+  else if (lift > 1 && rel < .5) { s.textContent = "Lids sliding down: the body rises."; s.className = ""; }
+  else { s.textContent = mode === "shelf" ? "Wheels coming off." : "Pushing the wheels back in."; s.className = ""; }
+}
+
+function setMode(m){
+  mode = m;
+  $("b-suit").setAttribute("aria-pressed", m === "suitcase"); $("b-shelf").setAttribute("aria-pressed", m === "shelf");
+  target = m === "shelf" ? {lift: LIFT, rel: 1, drop: LIFT} : {lift: 0, rel: 0, drop: 0};
+}
+$("b-suit").onclick = () => setMode("suitcase");
+$("b-shelf").onclick = () => setMode("shelf");
+$("b-swivel").onclick = () => { swivel = !swivel; $("b-swivel").setAttribute("aria-pressed", swivel); };
+$("b-xray").onclick = () => { xray = !xray; $("b-xray").setAttribute("aria-pressed", xray); setX(); };
+
+function setX(){ (mats.base || []).forEach(m => { m.transparent = xray; m.opacity = xray ? .22 : 1; m.depthWrite = !xray; m.needsUpdate = true; }); }
+
+// sequence: shelf = body lifts, then buttons slide, then wheels fall; suitcase = reverse
+function step(dt){
+  const v = dt * 0.001, sp = {lift: 260, rel: 2.2, drop: 420};
+  const go = k => { const d = target[k] - ({lift, rel, drop})[k], m = sp[k] * v; return Math.abs(d) <= m ? target[k] : ({lift, rel, drop})[k] + Math.sign(d) * m; };
+  if (mode === "shelf") { if (lift < LIFT) lift = go("lift"); else if (rel < 1) rel = go("rel"); else drop = go("drop"); }
+  else { if (drop > 0) drop = go("drop"); else if (rel > 0) rel = go("rel"); else lift = go("lift"); }
+}
+
+function place(){
+  if (groups.base) groups.base.position.z = lift;
+  if (groups.caps_springs) groups.caps_springs.position.z = lift;
+  for (const [k, c] of Object.entries(META.corners)) {
+    const s = groups["slider_" + k]; if (s) { s.position.set(-c.dir * rel * T, 0, lift); }
+    const w = groups["wheel_" + k];
+    if (w) {
+      const out = Math.max(0, drop - (LIFT - 60)) / 60;            // once down, slide the wheel out beside the base
+      w.position.set(c.x, c.y, lift - drop);
+      w.children[0].position.set(-c.x - c.dir * 140 * out, -c.y, 0);
+      w.rotation.z = swivel ? ang : 0;
+    }
+  }
+}
+
+function b64(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+const COL = {base: 0xd9dee4, caps_springs: 0x3d7be8};
+latch(); status();
+if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls) { $("fallback").hidden = false; }
+else {
+  const stage = $("stage");
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 1, 2, 20000); cam.position.set(-430, 330, 470);
+  const ren = new THREE.WebGLRenderer({antialias: true, alpha: true}); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  ren.outputEncoding = THREE.sRGBEncoding; stage.prepend(ren.domElement);
+  const ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.target.set(0, 60, 0); ctl.enableDamping = true;
+  const home = {p: cam.position.clone(), t: ctl.target.clone()};
+  $("b-home").onclick = () => { cam.position.copy(home.p); ctl.target.copy(home.t); };
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, .85));
+  const d = new THREE.DirectionalLight(0xffffff, .8); d.position.set(-500, 1200, 700); scene.add(d);
+  const grid = new THREE.GridHelper(900, 36, 0x9aa6b2, 0xc3ccd5); grid.material.opacity = .4; grid.material.transparent = true; scene.add(grid);
+  const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+  const inner = new THREE.Group(); inner.position.set(-META.centre[0], -META.centre[1], -META.ground); root.add(inner);
+  const loader = new THREE.GLTFLoader();
+  Object.entries(GLB).forEach(([k, s]) => loader.parse(b64(s), "", g => {
+    const col = k.startsWith("slider") ? 0xe8a33d : k.startsWith("wheel") ? 0x6f7a84 : (COL[k] ?? 0xcccccc);
+    g.scene.traverse(n => { if (n !== g.scene) n.quaternion.identity(); });
+    g.scene.scale.setScalar(1000);
+    const list = [];
+    g.scene.traverse(n => { if (n.isMesh) { n.material = new THREE.MeshStandardMaterial({color: col, roughness: .55, metalness: k.startsWith("wheel") ? .25 : .05, side: THREE.DoubleSide}); list.push(n.material); } });
+    mats[k] = list;
+    const grp = new THREE.Group();
+    if (k.startsWith("wheel")) { const c = META.corners[k.slice(6)]; const pivot = new THREE.Group(); pivot.add(g.scene); grp.add(pivot); pivot.position.set(-c.x, -c.y, 0); }
+    else grp.add(g.scene);
+    inner.add(grp); groups[k] = grp; setX(); place();
+  }));
+  function size(){ const w = stage.clientWidth, h = Math.max(460, stage.clientHeight); ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(size); ro.observe(stage); size();
+  let last = performance.now();
+  const loop = t => { requestAnimationFrame(loop); const dt = Math.min(50, t - last); last = t;
+    step(dt); if (swivel) ang += dt * 0.0012; place(); latch(); status();
+    const dy = (60 + lift * 0.55 - ctl.target.y) * 0.08; ctl.target.y += dy; cam.position.y += dy; ctl.update(); ren.render(scene, cam); };
+  requestAnimationFrame(loop);
+  window.__setState = (m, r, l, dr) => { mode = m; rel = r; lift = l; drop = dr; target = {rel: r, lift: l, drop: dr}; };
+}
+}
+</script>

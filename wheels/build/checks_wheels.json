@@ -1,0 +1,123 @@
+{
+ "ground_below_base_mm": 50.0,
+ "LF": {
+  "wheel_bottom_z": -270.0,
+  "ground_z": -270.0,
+  "seated_overlaps": {
+   "base": 0.0,
+   "cap": 0.0,
+   "slider": 0.0,
+   "spring": 0.0
+  },
+  "retained_pull_1mm_vs_slider": 5.577,
+  "released_drop_overlaps": {
+   "0mm": 0.0,
+   "1mm": 0.0,
+   "3mm": 0.0,
+   "6mm": 0.0,
+   "10mm": 0.0,
+   "20mm": 0.0
+  },
+  "insertion_cam": "stem tip meets the slot's chamfer",
+  "parts_vs_each_other": {
+   "slider_locked_vs_base": 0.0,
+   "slider_locked_vs_cap": 0.0,
+   "slider_released_vs_base": 0.0,
+   "slider_released_vs_cap": 0.0,
+   "spring_vs_base": 0.0,
+   "spring_vs_slider": 0.0,
+   "cap_vs_base": 0.0
+  },
+  "swivel_0_360": "clear, inside the footprint"
+ },
+ "LB": {
+  "wheel_bottom_z": -270.0,
+  "ground_z": -270.0,
+  "seated_overlaps": {
+   "base": 0.0,
+   "cap": 0.0,
+   "slider": 0.0,
+   "spring": 0.0
+  },
+  "retained_pull_1mm_vs_slider": 5.577,
+  "released_drop_overlaps": {
+   "0mm": 0.0,
+   "1mm": 0.0,
+   "3mm": 0.0,
+   "6mm": 0.0,
+   "10mm": 0.0,
+   "20mm": 0.0
+  },
+  "insertion_cam": "stem tip meets the slot's chamfer",
+  "parts_vs_each_other": {
+   "slider_locked_vs_base": 0.0,
+   "slider_locked_vs_cap": 0.0,
+   "slider_released_vs_base": 0.0,
+   "slider_released_vs_cap": 0.0,
+   "spring_vs_base": 0.0,
+   "spring_vs_slider": 0.0,
+   "cap_vs_base": 0.0
+  },
+  "swivel_0_360": "clear, inside the footprint"
+ },
+ "RF": {
+  "wheel_bottom_z": -270.0,
+  "ground_z": -270.0,
+  "seated_overlaps": {
+   "base": 0.0,
+   "cap": 0.0,
+   "slider": 0.0,
+   "spring": 0.0
+  },
+  "retained_pull_1mm_vs_slider": 5.577,
+  "released_drop_overlaps": {
+   "0mm": 0.0,
+   "1mm": 0.0,
+   "3mm": 0.0,
+   "6mm": 0.0,
+   "10mm": 0.0,
+   "20mm": 0.0
+  },
+  "insertion_cam": "stem tip meets the slot's chamfer",
+  "parts_vs_each_other": {
+   "slider_locked_vs_base": 0.0,
+   "slider_locked_vs_cap": 0.0,
+   "slider_released_vs_base": 0.0,
+   "slider_released_vs_cap": 0.0,
+   "spring_vs_base": 0.0,
+   "spring_vs_slider": 0.0,
+   "cap_vs_base": 0.0
+  },
+  "swivel_0_360": "clear, inside the footprint"
+ },
+ "RB": {
+  "wheel_bottom_z": -270.0,
+  "ground_z": -270.0,
+  "seated_overlaps": {
+   "base": 0.0,
+   "cap": 0.0,
+   "slider": 0.0,
+   "spring": 0.0
+  },
+  "retained_pull_1mm_vs_slider": 5.577,
+  "released_drop_overlaps": {
+   "0mm": 0.0,
+   "1mm": 0.0,
+   "3mm": 0.0,
+   "6mm": 0.0,
+   "10mm": 0.0,
+   "20mm": 0.0
+  },
+  "insertion_cam": "stem tip meets the slot's chamfer",
+  "parts_vs_each_other": {
+   "slider_locked_vs_base": 0.0,
+   "slider_locked_vs_cap": 0.0,
+   "slider_released_vs_base": 0.0,
+   "slider_released_vs_cap": 0.0,
+   "spring_vs_base": 0.0,
+   "spring_vs_slider": 0.0,
+   "cap_vs_base": 0.0
+  },
+  "swivel_0_360": "clear, inside the footprint"
+ }
+}
