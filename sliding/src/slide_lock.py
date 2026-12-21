@@ -74,7 +74,8 @@ def runner(lid, side, dz=0.0):
     # lead-in chamfer on the outer lower edge of the head
     y_face, s = LIDS[lid]
     xe = xc + o * R_HEAD
-    pl = bd.Plane(origin=(0, y_face + s * (R_HEAD_U0 - 0.1), 0), x_dir=(1, 0, 0), z_dir=(0, s, 0))
+    # sketch plane: local x = world x, local y = world z on both lids (the normal is -y; extruded along s explicitly)
+    pl = bd.Plane(origin=(0, y_face + s * (R_HEAD_U0 - 0.1), 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
     tri = bd.Polygon((xe + 0.01 * o, SLIDER_Z[0] - 0.01), (xe - o * CHAMFER, SLIDER_Z[0] - 0.01), (xe + 0.01 * o, SLIDER_Z[0] + CHAMFER), align=None)
     head -= bd.extrude(pl.location * tri, amount=R_HEAD_U1 - R_HEAD_U0 + 0.2, dir=(0, s, 0))
     sl = xu_box(lid, xc, -R_NECK, R_NECK, -3.0, R_HEAD_U0 + 0.01, *SLIDER_Z) + head

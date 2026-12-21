@@ -60,6 +60,7 @@ For a ready-made shell: nothing on the shell changes (no holes, tongue, windows 
   filler) and a reworked back frame. These 9 parts are replaced by the current parts on BOTH lids: runners,
   stops, top plugs, pin housings, plungers, and T-slot frames made from sliding2's original frames (three members each, see above).
 - The four side latches and six tabs are gone in sliding3 (as the user removed them); nothing to replace.
+- Fixed: the front lid's two runners were missing the 2.5 mm lead-in chamfer (its sketch plane was flipped on that lid); all four have it now.
 - All lock checks rerun and pass (lid rail ↔ frame face contact at the top of travel is a flat contact, now filtered).
 
 ## Revision for sliding2.stp
