@@ -27,3 +27,20 @@ walls; kept in its own coordinates, z up, bottom face at z = -220). Source: `src
 - The base file's position differs from the sliding models' body (x 6180 vs 7164, depth 169 vs 185 mm between
   the frames); the wheels are modelled on the base as uploaded.
 - Spring and stem are bought parts (steel); the cap is bonded, so a wheel socket is serviced from inside the base.
+
+## Version 2: corner spinner wheels (`src/spinner.py`, `src/check_spinner.py`, `viewer/spinner.html`)
+Twin-wheel swivel casters in the style of those used with the sliding-lid model, sized from the reference photo
+(Ø50 wheels, housing ~124 mm across its diagonal, 4 screws on a 27 / 27 / 32 / 54 mm pattern). Fixed, not detachable.
+- Ground 50 mm below the base's bottom face: the wheels' tops are level with that face, so the swivel sits inside
+  the base. Each corner of the base becomes a **wheel slot**: a 92 x 80 mm recess with its ceiling at z -198
+  (22 mm up), 4.46 mm ceiling and inner walls like the rest of the base, 4 x Ø4.5 screw holes.
+- **Housing** (PP or POM): fills the slot flush with the base's sides and its R17.54 bottom edge (diagonal 122 mm),
+  0.3 mm off the inner walls; 8 mm top plate, Ø77.4 wheel well open below, Ø22 bearing boss, 4 x Ø3.3 pilots for
+  M4 x 12 screws driven from inside the base.
+- **Fork**: steel Ø8 kingpin, Ø22 swivel disc 2 mm above the wheels, leg with 10 mm trail, Ø14 hub; 2 x Ø50 x 11
+  wheels 6 mm apart on a Ø6 axle, silver hub caps.
+- Checked (every corner): housing in its slot with no overlap; wheels on the ground (z -270); swivel every 15°
+  clear of the housing, the base, the screws and the other wheels; a swivelled wheel reaches at most 0.76 mm past
+  the base's outline. The photo's 105 mm overall height includes a shroud up the shell's side; this housing ends
+  at the base's height (92.8 mm to the ground).
+- STEPs: `exports/STEP/spinner/`.

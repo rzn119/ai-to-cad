@@ -5,3 +5,4 @@ suitcase_print/build/assembled/
 suitcase_print/build/v3/assembled/
 __pycache__/
 wheels/build/viewer/
+wheels/build/viewer_spinner/

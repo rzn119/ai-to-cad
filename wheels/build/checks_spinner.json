@@ -1,0 +1,80 @@
+{
+ "ground_z": -270.0,
+ "ground_below_base_mm": 50.0,
+ "LF": {
+  "wheel_bottom_z": -270.0,
+  "housing_vs_base_mm3": 0.0,
+  "housing_gap_to_base_mm": 0.0,
+  "screws_vs_base_mm3": 0.0,
+  "screw_thread_in_housing_mm3": 96.321,
+  "housing_vs_other_housings": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "swivel_0_360": "clear of housing, base and screws",
+  "max_reach_past_base_outline_mm": 0.76,
+  "other_wheels": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "LB": {
+  "wheel_bottom_z": -270.0,
+  "housing_vs_base_mm3": 0.0,
+  "housing_gap_to_base_mm": 0.0,
+  "screws_vs_base_mm3": 0.0,
+  "screw_thread_in_housing_mm3": 96.321,
+  "housing_vs_other_housings": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "swivel_0_360": "clear of housing, base and screws",
+  "max_reach_past_base_outline_mm": 0.76,
+  "other_wheels": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "RF": {
+  "wheel_bottom_z": -270.0,
+  "housing_vs_base_mm3": 0.0,
+  "housing_gap_to_base_mm": 0.0,
+  "screws_vs_base_mm3": 0.0,
+  "screw_thread_in_housing_mm3": 96.321,
+  "housing_vs_other_housings": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "swivel_0_360": "clear of housing, base and screws",
+  "max_reach_past_base_outline_mm": 0.76,
+  "other_wheels": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "RB": {
+  "wheel_bottom_z": -270.0,
+  "housing_vs_base_mm3": 0.0,
+  "housing_gap_to_base_mm": 0.0,
+  "screws_vs_base_mm3": 0.0,
+  "screw_thread_in_housing_mm3": 96.321,
+  "housing_vs_other_housings": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "swivel_0_360": "clear of housing, base and screws",
+  "max_reach_past_base_outline_mm": 0.76,
+  "other_wheels": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

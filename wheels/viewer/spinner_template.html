@@ -1,0 +1,183 @@
+<title>Corner spinner wheels</title>
+<meta name="claude:search" content="Interactive 3D model of a suitcase base with four corner spinner wheels: twin 50 mm wheels in corner housings that sit in recessed wheel slots. Swivel the wheels, see through the base or explode the housings out of their slots; a to-scale top view shows the slot, the wheel well and the four-screw mounting pattern. Also known as a luggage caster, 360-degree spinner wheel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Archivo:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f1f3f5,#12181e);--panel:light-dark(#fff,#1a222a);--ink:light-dark(#1c2630,#e3e8ed);--muted:light-dark(#5a6773,#98a5b2);
+  --line:light-dark(#d5dbe1,#2c3843);--accent:light-dark(#c4561f,#f08a52);--soft:light-dark(#f7e6dc,#3a2418);--ok:light-dark(#2c7a4b,#6cc28f);
+  --stage:light-dark(#e7ebef,#182028);--pom:#e8a33d;--wheel:#7d8790;--steel:#9aa6b2;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:26px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;gap:26px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:22px}h3{font-size:17px}
+p{margin:0;max-width:68ch}.lede{color:var(--muted);font-size:17px}
+header{display:grid;gap:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.bench{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;align-content:start}
+#stage{position:relative;background:var(--stage);border-radius:10px;border:1px solid var(--line);min-height:460px;overflow:hidden}
+#stage canvas{display:block;width:100%;touch-action:none}
+#fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px var(--body);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#status{font-weight:600;padding:10px 12px;border-radius:8px;background:var(--soft)}
+#status.ok{color:var(--ok)}
+svg text{font:13px var(--body);fill:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.steps .card b{font-family:var(--display);font-size:26px;color:var(--accent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}td.n{text-align:right;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.figs div{display:grid;gap:2px}.figs strong{font-family:var(--display);font-size:28px}.figs span{color:var(--muted);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<div class="wrap">
+<header>
+  <h1>Corner spinner wheels, 50 mm under the base</h1>
+  <p class="lede">Twin 50 mm wheels in corner housings sized from the reference photo. Because the wheels' tops are level with the base's bottom, each corner of the base becomes a recessed wheel slot: the housing fills it flush and screws up into its ceiling, and the swivel sits inside the base's outline.</p>
+</header>
+
+<section class="bench">
+  <div class="card" style="padding:12px">
+    <div id="stage"><div id="fallback" hidden>The 3D view needs WebGL and the three.js library, which didn't load here. The slot diagram and parts list still apply.</div></div>
+    <div class="bar">
+      <button id="b-swivel" aria-pressed="false">Swivel</button>
+      <button id="b-explode" aria-pressed="false">Explode housings</button>
+      <button id="b-xray" aria-pressed="false">See-through base</button>
+      <button id="b-home">Reset view</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>One corner from below (to scale)</h3>
+    <svg id="slot" viewBox="0 0 320 290" role="img" aria-label="Top view of a corner: wheel slot, housing, wheel well, pivot and the four mounting screws"></svg>
+    <p style="color:var(--muted);font-size:15px">Grey: the housing in its slot (92 × 80 mm). Dashed circle: the wheel well the twin wheels swivel in. Blue: the M4 screws on the photo's 27 / 27 / 32 / 54 mm pattern.</p>
+    <div class="figs">
+      <div><strong>50 mm</strong><span>ground under the base</span></div>
+      <div><strong>2 × Ø50</strong><span>twin wheels, 10 mm trail</span></div>
+      <div><strong>122 mm</strong><span>housing diagonal (photo: 124)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="steps">
+  <div class="card"><b>1</b><h3>Wheel slot</h3><p>The base's corner below z −198 is replaced by a recess with a 4.46 mm ceiling and inner walls, like the rest of the base. The outer faces stay open for the housing.</p></div>
+  <div class="card"><b>2</b><h3>Housing</h3><p>Fills the slot flush with the base's sides and rounded bottom edge, 0.3 mm off the inner walls. Four M4 × 12 screws from inside the base hold it to the ceiling.</p></div>
+  <div class="card"><b>3</b><h3>Wheels</h3><p>A fork on a steel kingpin swivels under a bearing boss in the housing. The twin wheels turn a full 360° inside the well, reaching at most 0.8 mm past the base's outline.</p></div>
+</section>
+
+<section class="card">
+  <h2>Parts per corner (4 per suitcase)</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Part</th><th>Material</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Wheel slot</td><td>Moulded in the base</td><td>92 × 80 mm recess, ceiling at z −198 (22 mm up), 4 × Ø4.5 screw holes</td></tr>
+      <tr><td>Housing</td><td>PP or POM</td><td>Flush corner block; 8 mm top plate; Ø77.4 wheel well open below; Ø22 bearing boss; 4 × Ø3.3 pilot holes</td></tr>
+      <tr><td>Fork</td><td>POM with steel kingpin Ø8</td><td>Ø22 swivel disc 2 mm above the wheels; leg with 10 mm trail; Ø14 hub between the wheels</td></tr>
+      <tr><td>Wheels</td><td>TPU tyre on PP, Ø6 steel axle</td><td>2 × Ø50 × 11, 6 mm apart, silver hub caps as in the photo</td></tr>
+      <tr><td>Screws</td><td>Steel</td><td>4 × M4 × 12 pan head (or self-tapping for plastics)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:15px">Checked in the model: housing in its slot with no overlap, wheels on the ground at 50 mm, full swivel (every 15°) clear of the housing, the base, the screws and the other wheels. The photo's 105 mm overall height includes a shroud up the shell's side; here the housing ends at the base's height.</p>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const GLB = __GLBS__;
+const META = __META__;
+const $ = id => document.getElementById(id);
+let swivel = false, ang = 0, xray = false, ex = 0, exT = 0;
+const groups = {}, mats = {};
+
+function slot(){
+  const m = META.slot, s = 2.6, ox = 30, oy = 30, X = v => ox + v * s, Y = v => oy + v * s, g = [];
+  g.push(`<rect x="${X(0)}" y="${Y(0)}" width="${m.a * s}" height="${m.b * s}" fill="var(--line)"/>`);
+  g.push(`<rect x="${X(m.a - m.wall)}" y="${Y(0)}" width="${m.wall * s}" height="${m.b * s}" fill="var(--muted)" opacity=".5"/>`);
+  g.push(`<rect x="${X(0)}" y="${Y(m.b - m.wall)}" width="${m.a * s}" height="${m.wall * s}" fill="var(--muted)" opacity=".5"/>`);
+  g.push(`<circle cx="${X(m.pivot[0])}" cy="${Y(m.pivot[1])}" r="${m.well * s}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4"/>`);
+  g.push(`<circle cx="${X(m.pivot[0])}" cy="${Y(m.pivot[1])}" r="${11 * s}" fill="var(--panel)" stroke="var(--ink)"/>`);
+  const P = m.screws, seg = [[0, 1, "27", .5], [1, 2, "27", .5], [2, 3, "32", .5], [0, 3, "54", .2]];
+  seg.forEach(([i, j, l, f]) => { const a = P[i], b = P[j];
+    g.push(`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="#3d7be8" stroke-width="1.5"/>`);
+    g.push(`<text x="${X(a[0] + (b[0] - a[0]) * f) + 4}" y="${Y(a[1] + (b[1] - a[1]) * f) - 4}" style="fill:var(--ink)">${l}</text>`); });
+  P.forEach(p => g.push(`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${2.25 * s}" fill="#3d7be8"/>`));
+  g.push(`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(m.b) + 8}" stroke="var(--ink)" stroke-width="2"/>`);
+  g.push(`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(m.a) + 8}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2"/>`);
+  g.push(`<text x="${X(0)}" y="${Y(0) - 8}">corner of the base</text>`);
+  g.push(`<text x="${X(m.pivot[0])}" y="${Y(m.pivot[1]) + 4}" text-anchor="middle">pivot</text>`);
+  $("slot").innerHTML = g.join("");
+}
+slot();
+
+$("b-swivel").onclick = () => { swivel = !swivel; $("b-swivel").setAttribute("aria-pressed", swivel); };
+$("b-explode").onclick = () => { exT = exT ? 0 : 1; $("b-explode").setAttribute("aria-pressed", !!exT); };
+$("b-xray").onclick = () => { xray = !xray; $("b-xray").setAttribute("aria-pressed", xray); setX(); };
+function setX(){ (mats.base || []).forEach(m => { m.transparent = xray; m.opacity = xray ? .22 : 1; m.depthWrite = !xray; m.needsUpdate = true; }); }
+
+function place(){
+  const dz = -80 * ex;
+  if (groups.housings) groups.housings.position.z = dz;
+  if (groups.screws) groups.screws.position.z = 40 * ex;
+  for (const [k, c] of Object.entries(META.corners)) {
+    const w = groups["fork_" + k]; if (!w) continue;
+    w.position.set(c.x, c.y, dz * 1.6); w.rotation.z = c.rest + ang;
+  }
+}
+
+function b64(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+const COL = {base: 0xd9dee4, housings: 0x2b3137, screws: 0x3d7be8};
+if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls) { $("fallback").hidden = false; }
+else {
+  const stage = $("stage");
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 1, 2, 20000); cam.position.set(-430, 230, 470);
+  const ren = new THREE.WebGLRenderer({antialias: true, alpha: true}); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  ren.outputEncoding = THREE.sRGBEncoding; stage.prepend(ren.domElement);
+  const ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.target.set(0, 40, 0); ctl.enableDamping = true;
+  const home = {p: cam.position.clone(), t: ctl.target.clone()};
+  $("b-home").onclick = () => { cam.position.copy(home.p); ctl.target.copy(home.t); };
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, .85));
+  const d = new THREE.DirectionalLight(0xffffff, .8); d.position.set(-500, 1200, 700); scene.add(d);
+  const grid = new THREE.GridHelper(900, 36, 0x9aa6b2, 0xc3ccd5); grid.material.opacity = .4; grid.material.transparent = true; scene.add(grid);
+  const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+  const inner = new THREE.Group(); inner.position.set(-META.centre[0], -META.centre[1], -META.ground); root.add(inner);
+  const loader = new THREE.GLTFLoader();
+  Object.entries(GLB).forEach(([k, s]) => loader.parse(b64(s), "", g => {
+    const col = k.startsWith("fork") ? 0x30363c : (COL[k] ?? 0xcccccc);
+    g.scene.traverse(n => { if (n !== g.scene) n.quaternion.identity(); });
+    g.scene.scale.setScalar(1000);
+    const list = [];
+    g.scene.traverse(n => { if (n.isMesh) { n.material = new THREE.MeshStandardMaterial({color: col, roughness: k === "housings" ? .7 : .5, metalness: k === "screws" ? .5 : .05, side: THREE.DoubleSide}); list.push(n.material); } });
+    mats[k] = list;
+    const grp = new THREE.Group();
+    if (k.startsWith("fork")) { const c = META.corners[k.slice(5)]; const pv = new THREE.Group(); pv.add(g.scene); pv.position.set(-c.x, -c.y, 0); grp.add(pv); }
+    else grp.add(g.scene);
+    inner.add(grp); groups[k] = grp; setX(); place();
+  }));
+  function size(){ const w = stage.clientWidth, h = Math.max(460, stage.clientHeight); ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(size); ro.observe(stage); size();
+  let last = performance.now();
+  const loop = t => { requestAnimationFrame(loop); const dt = Math.min(50, t - last); last = t;
+    if (swivel) ang += dt * 0.0012;
+    const st = dt * 0.0025; ex += Math.max(-st, Math.min(st, exT - ex));
+    place(); const dy = (40 - 70 * ex - ctl.target.y) * 0.08; ctl.target.y += dy; cam.position.y += dy; ctl.update(); ren.render(scene, cam); };
+  requestAnimationFrame(loop);
+  window.__set = (e, a, x) => { ex = exT = e; ang = a; if (x) { xray = true; setX(); } };
+}
+}
+</script>
